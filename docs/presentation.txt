@@ -1,0 +1,472 @@
+Marjea
+An AI-Powered Personal Health Record and Visit Preparation
+Platform
+
+
+Graduation Project · prototype with synthetic data
+Project No: F27_812 · Academic Year 2026 / 2027
+
+   PROJECT TEAM
+
+         Hani Yousri Mahmoud Mokhtar                           Mohannad Mohamed Mohamed Tawfiq
+     1                                                    5
+         ID 235191                                             ID 231001
+
+         Mahmoud Ahmed Ramadan                                 Marwan Hasan Abdelmoneim Lotfy
+     2                                                    6
+         ID 234243                                             ID 231810
+
+         Rodina Ramadan Bakry Sayed                            Abdelrahman Adel Abdo Hassan
+     3                                                    7
+         ID 230875                                             ID 230182
+
+         Mustafa Abd Elhakeem Mustafa
+     4
+         ID 232140
+
+
+Supervised by Dr. Farag Mahmoud · Assistant: Eng. Mohamed Yasser
+
+
+                     1 Introduction · 2 Analysis · 3 UI/UX · 4 AI Features · 5 Backend
+/ 01 INTRODUCTION                                     Introduction   Analysis      UI/UX       AI Features   Backend
+
+
+
+  The Problem and Who Experiences It
+
+     The problem                                           Who experiences it
+
+
+               Information is scattered                              Patients keep and share the record
+
+
+
+
+               Hard to explain in a short visit                      Clinicians read what is approved
+
+
+
+
+               Sharing a whole file has no end date                  Arabic first, English supported
+
+
+
+
+     Marjea                                                                                                            2
+/ 01 INTRODUCTION                                                            Introduction      Analysis        UI/UX        AI Features            Backend
+
+
+
+  The Proposed Solution                                                                                                             Prototype
+
+
+
+
+          1 Record               2 Organize                3 Prepare               4 Approve              5 Share by QR                   6 Read
+
+
+
+
+               The patient decides                                Every item has a source                              Sharing ends
+
+
+     Nothing is saved or shared without                  Each entry keeps where it came from               A link expires and can be revoked
+     confirmation
+
+
+
+
+          A graduation prototype. Synthetic data only.
+
+
+
+
+     Marjea                                                                                                                                                  3
+   / 02
+   Analysis
+
+  Introduction   Analysis   UI/UX   AI Features   Backend
+
+
+
+
+Marjea
+                                                            4
+Use Case Diagram: Who Does What
+
+                                                            Marjea
+
+                            Create account and sign in
+
+                              Manage health profile
+
+                           Get visit and refill reminders
+                                                                                                AI services
+                                Record symptoms
+
+                                Upload documents
+
+                          Review document suggestions
+    Patient
+                            Ask the chatbot a question
+
+                           Ask chatbot to do a site task                     consent required
+
+
+                          Prepare and approve a summary
+
+                                   Share by QR
+                                                                     Read approved summary
+                                                                                                  Clinician
+                          Revoke and see access history                                         (no account)
+                                                                     Open permitted document
+
+
+
+
+                                                                                                               5
+Flowchart: How a Document Becomes a Record
+
+
+                                                          Yes         Save file to                                             Yes                             No
+                  Patient uploads                                                       Patient sets type,
+                                     File type and size               storage and                            Patient asks for AI
+    Start          file or takes a                                                      date, provider and                                 AI consent given?              Ask for consent
+                                           valid?                   document row in                               analysis?
+                        photo                                                                  links
+                                                                       the vault
+
+                                               No                                                                      No                           Yes
+
+                                                                                                                                                                    Yes
+                                                                                                             Document stays            Send document to
+                       End             Show error                                             End                                                                         Patient agrees?
+                                                                                                              in vault only              AI provider
+
+
+                                                                                                                                                                                  No
+
+
+
+                                                                Confirm
+                                      Create health                                                                                  Yes                       No
+                                                                                                              Store suggested                                         Mark processing
+              Entry appears on       entry: source =                                     Patient reviews
+                                                                    Patient decision?                        facts, not yet part       Provider answered?             failed and keep
+                  timeline             document,                                         each suggestion
+                                                                                                               of the record                                               original
+                                       confirmed
+
+                                                                             Dismiss
+
+             No
+                                                                   Mark suggestion
+     End      More suggestions?                                                                                                                                                End
+                                                                      rejected
+
+
+                           Yes
+
+                                                                                                                                                                                            6
+ERD: The Data Behind the Record
+
+
+
+
+                                  7
+   / 03
+   UI/UX
+
+  Introduction   Analysis   UI/UX   AI Features   Backend
+
+
+
+
+Marjea
+                                                            8
+/ 03 UI/UX                                Introduction      Analysis         UI/UX   AI Features            Backend
+
+
+
+  The Landing Page                                                                        Proposed design
+
+
+
+
+    1
+          English                          2
+                                                  Arabic
+          The first page a patient sees           The same page, right to left
+
+
+
+
+        Marjea                                                                                                        9
+/ 03 UI/UX                       Introduction      Analysis        UI/UX        AI Features            Backend
+
+
+
+  Sign In and Home                                                                   Proposed design
+
+
+
+
+    1
+          Sign in                 2
+                                         Home and reminders
+          The patient signs in           What is waiting, with calendar reminders
+
+
+
+
+        Marjea                                                                                                   10
+/ 03 UI/UX                                    Introduction       Analysis         UI/UX   AI Features            Backend
+
+
+
+  Record a Symptom and See the Timeline                                                        Proposed design
+
+
+
+
+    1
+          Record a symptom                     2
+                                                      Timeline
+          The patient records how they feel           Every entry in date order
+
+
+
+
+        Marjea                                                                                                             11
+/ 03 UI/UX                                             Introduction      Analysis        UI/UX    AI Features            Backend
+
+
+
+  Prepare a Visit and Approve the Summary                                                              Proposed design
+
+
+
+
+    1
+          Prepare a visit                               2
+                                                               Approve the summary
+          The patient names the reason for the visit           Nothing is shared until approved
+
+
+
+
+        Marjea                                                                                                                     12
+/ 03 UI/UX                                      Introduction      Analysis        UI/UX      AI Features            Backend
+
+
+
+  Create a Share and the QR Code                                                                  Proposed design
+
+
+
+
+    1
+          Create a share                         2
+                                                        Temporary QR code
+          The patient confirms what is shared           Shows its end time, can be revoked
+
+
+
+
+        Marjea                                                                                                                13
+/ 03 UI/UX                             Introduction      Analysis       UI/UX   AI Features            Backend
+
+
+
+  Clinician View and Revoking Access                                                 Proposed design
+
+
+
+
+    1
+          Clinician reads               2
+                                               Revoke a share
+          Read-only page, no account           The patient can end access
+
+
+
+
+        Marjea                                                                                                   14
+/ 03 UI/UX                                        Introduction   Analysis            UI/UX   AI Features            Backend
+
+
+
+  Visual Direction and Responsive Layout                                                          Proposed design
+
+
+
+
+               Teal                 Mist   Accent tint                         Ink                         Slate
+
+
+
+               Type pairing
+
+     ENGLISH
+
+     Nyoetes
+
+     ARABIC
+
+     Cairo + IBM Plex Sans Arabic
+
+
+
+                                              Phone                   Tablet                         Desktop
+
+      Marjea                                                                                                                  15
+   / 04
+   AI Features
+
+  Introduction   Analysis   UI/UX   AI Features   Backend
+
+
+
+
+Marjea
+                                                            16
+/ 04 AI FEATURES                                                               Introduction   Analysis          UI/UX         AI Features            Backend
+
+
+
+  OCR: Reading a Medical Document                                                                                                       AI feature
+
+
+
+
+                                                                                                Possible health facts are         Patient confirms or dismisses
+    Patient uploads a document     Patient consents for this file   OCR reads the text
+                                                                                                       identified                           each one
+
+
+
+
+                                 Add a document                                                          Review the suggestions
+
+          Not yet validated: no accuracy results yet
+      Marjea                                                                                                                                                   17
+/ 04 AI FEATURES                                                                                    Introduction       Analysis     UI/UX           AI Features          Backend
+
+
+
+  RAG Chatbot: Answers from Sources                                                                                                                         AI feature
+
+
+
+
+     Ask by text or voice                     Safety check                  Retrieve sources            Draft from sources        Check citations              Answer with sources
+
+
+
+
+                                                             What is LDL in my blood test report?
+
+
+       LDL is a type of cholesterol measured in a blood test.
+       Your confirmed report lists LDL 162 mg/dL. Your doctor can
+       explain what this result means for you.
+
+              Source 1: medical reference                    Source 2: your blood test report
+
+
+                                                             Should I start a medicine for it?
+
+       I can't recommend a medicine or a dose.
+       Please ask your doctor or pharmacist.
+                                                                                                                                            Assistant screen
+    Illustrative example, fictional content
+
+
+            Not yet validated
+       Marjea                                                                                                                                                                        18
+   / 05
+   Backend
+
+  Introduction   Analysis   UI/UX   AI Features   Backend
+
+
+
+
+Marjea
+                                                            19
+/ 05 BACKEND                                                            Introduction          Analysis         UI/UX           AI Features           Backend
+
+
+
+  Backend: Planned Architecture and Responsibilities                                                                                  Architecture
+
+
+  TOOLS IN OUR PROJECT                                                  MAIN RESPONSIBILITIES
+
+
+              Language and runtime                                                     Accounts and sign-in
+
+              TypeScript on Node.js
+                                                                                       Ownership checks on every private request
+
+
+              API                                                                      Records, files and visit summaries
+              Express
+                                                                                       Notifications route: calendar reminders for visits and refills
+
+
+              Data                                                                     Sharing with expiry and an access log
+              PostgreSQL and protected file storage
+                                                                                       Safety rules for the assistant
+
+
+         The planned architecture, as named in the project documents.
+
+
+     Marjea                                                                                                                                                    20
+/ 05 BACKEND                                                                     Introduction   Analysis         UI/UX           AI Features           Backend
+
+
+
+  How the ERD Supports the Backend                                                                                                      Architecture
+
+
+
+
+              Identity                                                                                          Accounts and sign-in
+
+
+
+              Record                                                                                          Health record and timeline
+
+
+
+              Reminders                                                                                    Calendar dates and notifications
+
+
+
+              Documents                                                                                       Files, suggestions and links
+
+
+
+              Sharing                                                                                      Summaries, shares and access log
+
+
+
+              AI support                                                                                    Assistant use and translations
+
+
+
+         Every private query is limited to the patient's own profile. Full ERD: slide 7.
+
+
+
+     Marjea                                                                                                                                                      21
+             Questions
+                          Thank you
+Marjea will put the health record in the patient's hands
+
+
+    Project No: F27_812 · A graduation prototype, synthetic data only
+

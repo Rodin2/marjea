@@ -1,0 +1,1747 @@
+                     Ministry of Higher Education
+                   Culture and Science City at Oct 6
+                   The High Institute of Computer
+                    Science & Information Systems
+
+
+
+
+                       Graduation Project
+
+ Marjea: An AI-Powered Personal Health
+ Record and Visit Preparation Platform
+                            Submitted by:
+  #   ID                Name
+  1   235191            Hani Yousri Mahmoud Mokhtar
+  2   234243            Mahmoud Ahmed Ramadan
+  3   230875            Rodina Ramadan Bakry Sayed
+  4   232140            Mostafa Abdelhakim Mostafa
+  5   231001            Mohannad Mohamed Mohamed Tawfiq
+  6   231810            Marwan Hasan Abdelmoneim Lotfy
+  7   230182            Abdelrahman Adel Abdo Hassan
+
+
+
+
+                            Supervised by:
+                         Dr. Farag Mahmoud
+                               Assistant
+                        Eng. Mohamed Yasser
+
+
+
+
+Project No: TODO                             Academic Year: 2026 / 2027
+                            Acknowledgement
+
+With deepest appreciation, we thank Allah for granting us the strength,
+patience, and ability to see this project through. We are immensely grateful to
+Culture and Science City and the Dean of the Higher Institute of Computer
+Science and Information Systems for their unwavering cooperation and
+encouragement, which significantly aided us in completing this project. Their
+support and partnership have been an invaluable asset, and we are thankful for
+the opportunities they provided.
+
+We extend our heartfelt gratitude to Dr. Farag Mahmoud and Eng. Mohamed
+Yasser for their indispensable support and guidance throughout our graduation
+project. Their unwavering dedication, expertise, and encouragement have been
+instrumental in our success. We are truly fortunate to have learned from such
+accomplished and passionate individuals, and we are forever grateful for their
+steadfast support.
+
+
+
+
+                                       i
+                               Project Abstract
+
+People usually carry their medical history as scattered paper reports,
+photographs of prescriptions, files on several devices, and memory. During a
+short consultation it is difficult to recall every condition, medication and earlier
+result, and handing over whole files gives the patient little control over what is
+seen or for how long.
+
+This project presents Marjea, a bilingual (Arabic and English) web application
+in which the patient owns the health record. Conditions, medications, allergies,
+symptoms, visits and documents are kept in one searchable record and shown
+on a single timeline. The system builds a visit summary from that record, the
+patient edits and approves it, and shares a read-only copy through a temporary,
+revocable QR code that a clinician opens without an account. An optional
+assistant searches the record but never diagnoses or advises treatment.
+
+The system is being developed with React, Node.js and PostgreSQL and is
+covered by automated tests for data isolation, sharing and safety rules. It is an
+academic prototype that uses synthetic data only. Complete test results and
+evaluation will be reported in the final version of this book.
+
+
+
+
+                                         ii
+                                                 Table of Contents
+
+Chapter 1: Introduction ...................................................................................................... 1
+  1.1 Overview ..................................................................................................................... 1
+  1.2 Motivation ................................................................................................................... 1
+  1.3 Objectives .................................................................................................................... 2
+  1.4 Aim .............................................................................................................................. 3
+  1.5 Beneficiaries ................................................................................................................ 3
+  1.6 Scope ........................................................................................................................... 3
+    1.6.1 Deliverables .......................................................................................................... 3
+    1.6.2 Boundaries and Limitations .................................................................................. 4
+  1.7 General Constraints ..................................................................................................... 4
+  1.8 Organization of the Project .......................................................................................... 5
+Chapter 2: Background and Previous Work .................................................................... 6
+  2.1 Background .................................................................................................................. 6
+    2.1.1 From Paper Charts to Electronic Records ............................................................ 6
+    2.1.2 Personal Health Records ....................................................................................... 6
+    2.1.3 Interoperability and Patient-Mediated Exchange ................................................. 7
+    2.1.4 Secure and Consent-Based Sharing ...................................................................... 7
+    2.1.5 Artificial Intelligence in Health Information ........................................................ 8
+  2.2 Previous Work ............................................................................................................. 8
+    2.2.1 Phone Platform Record: Apple Health ................................................................. 8
+    2.2.2 Provider Portals: MyChart and Share Everywhere............................................... 9
+    2.2.3 Organization-Funded Record: Patients Know Best .............................................. 9
+    2.2.4 Open-Source Self-Hosted Record: Fasten OnPrem............................................ 10
+Chapter 3: Planning and Analysis ................................................................................... 11
+  3.1 Planning ..................................................................................................................... 11
+    3.1.1 Feasibility Study and Estimated Cost ................................................................. 11
+    3.1.2 Gantt Chart ......................................................................................................... 12
+  3.2 Analysis and Limitations of the Existing System...................................................... 13
+  3.3 Need for a New System ............................................................................................. 13
+  3.4 Analysis of the New System...................................................................................... 14
+    3.4.1 User Requirements ............................................................................................. 14
+    3.4.2 System Requirements ......................................................................................... 15
+    3.4.3 Domain Requirements ........................................................................................ 15
+    3.4.4 Functional Requirements .................................................................................... 16
+    3.4.5 Non-Functional Requirements ............................................................................ 23
+  3.5 Advantages of the New System ................................................................................. 27
+  3.6 User Characteristics ................................................................................................... 27
+Chapter 4: Design .............................................................................................................. 28
+  4.1 Design and Implementation Constraints.................................................................... 28
+  4.2 Assumptions and Dependencies ................................................................................ 28
+    4.2.1 Assumptions ....................................................................................................... 28
+
+
+                                                                   iii
+    4.2.2 Dependencies ...................................................................................................... 29
+  4.3 Risks and Risk Management ..................................................................................... 29
+  4.4 Design of the Database (ERD) .................................................................................. 30
+    4.4.1 Entity-Relationship Diagram .............................................................................. 30
+    4.4.2 Mapping of the Entity-Relationship Diagram .................................................... 32
+    4.4.3 Data Flow Diagrams ........................................................................................... 33
+  4.5 Class Diagram ........................................................................................................... 39
+  4.6 Use Case Diagram ..................................................................................................... 41
+    4.6.1 Primary Use-Case Diagram ................................................................................ 41
+    4.6.2 Use-Case Scenarios ............................................................................................ 42
+  4.7 Activity Diagram ....................................................................................................... 44
+  4.8 Sequence Diagram ..................................................................................................... 47
+  4.9 State Diagram ............................................................................................................ 48
+References........................................................................................................................... 50
+
+
+
+
+                                                                  iv
+                                                 List of Figures
+
+Figure 3.1: Project Gantt chart. ........................................................................................... 13
+Figure 4.1: Entity-relationship diagram of the database...................................................... 31
+Figure 4.2: Context diagram of the system.......................................................................... 34
+Figure 4.3: Data flow diagram, level 0. ............................................................................... 35
+Figure 4.4: Data flow diagram, level 1: share record (4.0). ................................................ 36
+Figure 4.5: Data flow diagram, level 1: clinician access (5.0). ........................................... 37
+Figure 4.6: Data flow diagram, level 2: token and snapshot (4.2). ..................................... 38
+Figure 4.7: Class diagram of the system.............................................................................. 40
+Figure 4.8: Primary use-case diagram of the system. .......................................................... 42
+Figure 4.9: Activity diagram: preparing and sharing a visit summary. ............................... 45
+Figure 4.10: Flowchart: uploading a document and giving consent.................................... 46
+Figure 4.11: Flowchart: reviewing the suggestions read from a document. ........................ 47
+Figure 4.12: Sequence diagram for sharing a visit summary by QR code. ......................... 48
+Figure 4.13: State diagram of the visit preparation and the share. ...................................... 49
+
+
+
+
+                                                              v
+                                              List of Tables
+
+Table 2.1: Comparison of the existing systems and the proposed system. ......................... 10
+Table 3.1: Estimated cost of developing and operating the system (indicative). ................ 12
+Table 3.2: Functional requirements: Account and access. .................................................. 16
+Table 3.3: Functional requirements: Health profile and symptoms. ................................... 17
+Table 3.4: Functional requirements: Timeline and search. ................................................. 17
+Table 3.5: Functional requirements: Document vault. ........................................................ 18
+Table 3.6: Functional requirements: Visit preparation. ....................................................... 19
+Table 3.7: Functional requirements: Assistant, safety and voice. ....................................... 20
+Table 3.8: Functional requirements: QR sharing and clinician access. ............................... 21
+Table 3.9: Functional requirements: Translation of typed text. .......................................... 21
+Table 3.10: Functional requirements: Notifications, installation and interface language. .. 22
+Table 3.11: Functional requirements: Audit. ....................................................................... 22
+Table 3.12: Functional requirements: Not provided (future work). .................................... 22
+Table 3.13: Traceability of requirement groups. ................................................................. 23
+Table 3.14: Non-functional requirements: Security. ........................................................... 24
+Table 3.15: Non-functional requirements: Privacy and data protection. ............................. 24
+Table 3.16: Non-functional requirements: AI safety. .......................................................... 25
+Table 3.17: Non-functional requirements: Reliability and availability of features. ............ 25
+Table 3.18: Non-functional requirements: Usability and accessibility. .............................. 26
+Table 3.19: Non-functional requirements: Compatibility and portability. .......................... 26
+Table 3.20: Non-functional requirements: Maintainability and testability. ........................ 26
+Table 3.21: Characteristics of the intended users of the system. ......................................... 27
+Table 4.1: External dependencies and their impact. ............................................................ 29
+Table 4.2: Risk register and mitigation strategies. .............................................................. 30
+Table 4.3: Mapping of entities to relational tables. ............................................................. 32
+Table 4.4: Relationships of the entity-relationship diagram. .............................................. 33
+Table 4.5: Use-case scenario: Prepare and approve a visit summary. ................................. 43
+Table 4.6: Use-case scenario: Share a summary by QR code. ............................................ 43
+Table 4.7: Use-case scenario: Upload a document and review suggestions. ...................... 44
+
+
+
+
+                                                         vi
+Chapter 1: Introduction
+
+1.1 Overview
+Health information about one person is produced in many places: clinics,
+hospitals, laboratories, pharmacies and the patient's own notes. Digital record
+systems have improved how a single healthcare organization stores its data, but
+an electronic medical record mainly serves the clinicians of one practice [1]. A
+personal health record (PHR) takes the opposite view: it is organized around
+the patient, who can collect information from several sources and use it to take
+part in their own care [2].
+
+In everyday practice many patients still arrive at a consultation with a bag of
+papers, photographs on a phone, or only their memory. Patients forget part of
+the medical information they receive [3], and a clinician with limited time has
+to rebuild the history through questions. Medications, allergies or earlier results
+can be missed, and documents are often shared in full with no control over later
+access.
+
+Marjea (Arabic: ‫مرجع‬, "reference") is a web application that gives the patient
+one organized, bilingual health record, helps prepare a short visit summary
+from it, and shares only what the patient approves through a temporary Quick
+Response (QR) code. Marjea organizes and informs; it does not diagnose,
+prescribe, or change a medication dose.
+
+
+1.2 Motivation
+The patient is the only person who is present at every encounter, yet usually
+has the weakest tools for keeping the history. People with long-term conditions,
+older adults and family members who help them are affected most, because
+their history is long and is repeated at every new visit. Giving patients access
+
+
+
+                                        1
+to their own medical notes has been associated with a stronger sense of control
+over care [4].
+
+Three developments make a practical solution possible now: smartphones can
+photograph documents and scan QR codes; modern web applications can be
+installed on a phone without an application store [5]; and language models can
+help people search and describe their information, provided that strict limits
+prevent them from acting as a clinician [6], [7].
+
+
+1.3 Objectives
+The primary objective of the project is to build a patient-owned health history
+application that organizes a patient's information and lets the patient share a
+chosen part of it safely. The specific objectives are:
+
+   • Design and implement one health record that holds conditions,
+      medications, allergies, procedures, measurements, visits, symptoms and
+      documents, each with its date, source and review state.
+   • Provide a timeline and an Arabic and English search over the patient's
+      own record.
+   • Build a document vault that accepts PDF and image files and keeps the
+      original file available to its owner.
+   • Generate a visit summary from the record in which every item has a
+      source, and require the patient's approval before it can be shared.
+   • Implement temporary, revocable QR sharing with a read-only clinician
+      page that needs no account and keeps an access history.
+   • Provide an optional assistant that answers from the patient's record with
+      citations and refuses diagnosis, treatment and dose requests.
+   • Verify data isolation, sharing rules and safety rules with automated tests.
+
+
+
+
+                                        2
+1.4 Aim
+The aim of this project is to help patients arrive at every consultation with a
+clear, trustworthy and up-to-date history that they own, understand and control,
+in Arabic or English.
+
+
+1.5 Beneficiaries
+The following groups benefit from the project.
+
+   • Patients with long-term or repeated care — keep one history and stop
+      rebuilding it from memory at every visit.
+   • Family members who help a relative — can help the patient keep
+      documents and medications organized on the patient's own device.
+   • Clinicians — read a short, sourced summary on a phone without creating
+      an account or installing anything.
+   • Arabic-speaking users — use a right-to-left interface designed in
+      Arabic first, with English available.
+   • Students and researchers — have a documented example of consent-
+      based sharing and bounded use of artificial intelligence (AI) in a health
+      application.
+
+
+1.6 Scope
+The project covers the patient's side of keeping, preparing and sharing health
+information. It does not cover the management of clinics or hospitals.
+
+1.6.1 Deliverables
+
+   • A responsive and installable web application for patients, in Arabic and
+      English.
+   • A read-only, printable clinician page opened from a QR code or link.
+
+
+
+                                       3
+  • A back-end application programming interface (API) with account,
+     record, document, visit, sharing, assistant, translation and notification
+     services.
+  • A relational database with versioned migrations and a synthetic
+     demonstration data set.
+  • Automated tests, documented source code and this project book.
+
+1.6.2 Boundaries and Limitations
+
+  • The system does not diagnose, triage (beyond one fixed emergency
+     message), recommend treatment or change a dose.
+  • Only the patient signs in; there are no accounts for clinicians, clinics or
+     hospitals.
+  • Records are not imported from or exported to hospital information
+     systems.
+  • No compliance with any healthcare regulation is claimed.
+  • The prototype uses synthetic data only and is not intended for real patient
+     data.
+
+
+1.7 General Constraints
+  • Optional AI service. A language-model provider may be unavailable or
+     unpaid, so every core function works without it, and a disabled feature
+     says that it is off.
+  • Browser capabilities. Voice dictation depends on the speech
+     recognition of the browser [8]; typing is always available.
+  • Network. The application needs a connection for data. Offline, only the
+     interface shell opens and a notice is shown; health data is not cached.
+  • File size. An uploaded file is limited to 4 MB; photographs from a phone
+     are reduced in size in the browser.
+
+
+                                      4
+   • Budget. The student project relies on free development tools and free
+      service tiers, which limit capacity and availability.
+   • Clinical review. The wording of safety messages has not yet been
+      reviewed by a clinician, so the system remains a prototype.
+
+
+1.8 Organization of the Project
+The remainder of this book is organized as follows:
+
+   • Chapter 2 reviews the background of the field and the existing systems
+      related to the project.
+   • Chapter 3 presents the planning of the project and the analysis of the
+      existing and the new system, including its requirements.
+   • Chapter 4 presents the design of the system: its constraints, risks,
+      database, and UML diagrams.
+   • Chapter 5 describes the implementation of the system, its user interface,
+      and the results obtained.
+   • Chapter 6 describes how the system was tested and reports the test
+      results.
+   • Chapter 7 concludes the book and outlines directions for future work.
+
+
+
+
+                                       5
+Chapter 2: Background and Previous Work
+
+2.1 Background
+This project belongs to health informatics, the field concerned with how health
+information is recorded, exchanged and used. The following topics explain the
+ideas on which Marjea is built, from clinic records to AI assistance.
+
+2.1.1 From Paper Charts to Electronic Records
+
+Medical information was traditionally kept in paper charts held by each
+provider. Electronic medical records (EMRs) are digital versions of those
+charts and contain the history of patients within one practice. They make it
+easier to track data over time and to find patients who need follow-up [1].
+
+The term electronic health record (EHR) is broader: it is intended to follow the
+patient across organizations and to include the information of all clinicians
+involved in care [1]. In both cases the record is operated by healthcare
+organizations, so the patient depends on them for access and for movement of
+data between providers.
+
+2.1.2 Personal Health Records
+
+A personal health record is a system through which people manage information
+about their own health. Tang et al. describe PHR systems as more than stores
+of data, because they combine data, knowledge and software tools that help
+patients become active participants in their care; they also note that integration
+with an EHR gives greater benefit than a stand-alone system [2].
+
+Patient access to clinical information has measurable effects. In a year-long
+study in which primary care patients were invited to read their doctors' notes,
+most of the surveyed patients who opened notes reported feeling more in
+control of their care, while some reported privacy concerns [4]. A PHR
+
+
+
+                                        6
+therefore has to combine usefulness with clear control over privacy. Marjea is
+a patient-owned PHR that works on its own, without a connection to a
+provider's system.
+
+2.1.3 Interoperability and Patient-Mediated Exchange
+
+Interoperability is the ability of different systems to exchange information and
+use it. Health Level Seven (HL7) publishes Fast Healthcare Interoperability
+Resources (FHIR), a standard built from modular "resources" and current web
+technologies [9]. The SMART on FHIR platform added a standard way for
+third-party applications to run against different health record systems [10].
+
+A related specification, SMART Health Links, lets a person share health data
+through a link or QR code. A sharing application may set an expiry time and
+require a passcode, and the shared files are encrypted [11]. Marjea does not yet
+implement FHIR or SMART Health Links; they define the direction for future
+interoperability.
+
+2.1.4 Secure and Consent-Based Sharing
+
+A QR code is a two-dimensional symbol that a phone camera can read quickly,
+even when part of it is damaged [12]. It is a convenient way to move a link
+from a patient's screen to a clinician's phone, but anyone who can see it can
+read it, so the link behind it must be hard to guess and limited in time.
+
+Web standards help here: the fragment part of an address, written after the #
+sign, is processed by the browser and is not sent to the server in the request
+[13]. Access control should deny by default and check permission on every
+request [14], and passwords should be stored only as salted hashes produced by
+a slow hashing algorithm [15]. Signed tokens such as the JSON Web Token
+(JWT) are a standard way to carry a signed-in session between a browser and
+an API [16].
+
+
+
+                                        7
+2.1.5 Artificial Intelligence in Health Information
+
+Large language models can answer medical questions with high scores on
+benchmark tests, yet an evaluation in Nature showed that important gaps
+remain before such models can be relied on in clinical use [17]. Generated text
+may also be fluent but unsupported by its source, a problem known as
+hallucination [18].
+
+The World Health Organization (WHO) asks that AI for health place ethics and
+human rights at the centre of design and use [6], and has issued further guidance
+for large multi-modal models [7]. The current state of practice is therefore to
+bound such assistants: limit what they receive, require answers to rest on known
+data, keep a person in control of every action, and refuse requests that need a
+clinician. Marjea follows this approach and treats AI as an optional helper, not
+as part of the record's authority.
+
+
+2.2 Previous Work
+This section reviews systems that help people keep or share their health
+information. They fall into four groups: a record built into a phone platform, a
+portal connected to healthcare providers, a record platform funded by
+healthcare organizations, and an open-source self-hosted record. The
+description of each system is based on its own published material.
+
+2.2.1 Phone Platform Record: Apple Health
+
+The Health application on iPhone, made by Apple, collects health data on the
+phone. Where a healthcare provider supports it and the user sets up the
+download, health records are retrieved from the provider and can be browsed
+by category, such as allergies or clinical vitals [19]. The user can choose topics
+to share with a contact or a participating provider and can stop sharing later
+[20].
+
+
+
+                                        8
+Strengths: automatic collection of data, import from participating providers
+and detailed choice of topics. Limitations for this problem: it is available only
+inside the Apple platform, record download depends on the provider, and the
+reviewed pages describe sharing with invited contacts and providers rather than
+a time-limited page for any clinician.
+
+2.2.2 Provider Portals: MyChart and Share Everywhere
+
+MyChart, created by Epic, is a portal through which patients see information
+held by their healthcare organizations, including test results, medications and
+visit summaries; it can also gather information from several organizations into
+one view [21]. Its Share Everywhere service lets a patient temporarily share
+portions of a health summary, listed as medications, allergies, health issues and
+immunizations, which the viewer opens with a share code and the patient's date
+of birth [22].
+
+Strengths: information comes directly from providers, and temporary sharing
+needs no portal account for the viewer. Limitations for this problem:
+MyChart depends on a healthcare organization that uses it, and a patient without
+such a provider cannot build the same record.
+
+2.2.3 Organization-Funded Record: Patients Know Best
+
+Patients Know Best (PKB) is a personal health record platform that states it is
+free for patients and is paid for by organizations such as hospitals and practices
+[23]. Patients can add information, track symptoms and measurements, connect
+wearable devices, and share all or parts of the record with the people they
+choose, using privacy and consent settings [24].
+
+Strengths: a mature record with granular sharing, messaging and device data.
+Limitations for this problem: the service model is built around participating
+organizations, and the reviewed pages do not describe an Arabic-first pre-visit
+summary that the patient approves before sharing.
+
+
+                                         9
+2.2.4 Open-Source Self-Hosted Record: Fasten OnPrem
+
+Fasten OnPrem is an open-source, self-hosted personal and family record. Its
+repository states that it does not connect to healthcare providers directly: data
+is entered manually or uploaded as FHIR bundles exported by other means [25].
+
+Strengths: the user keeps the data on their own server, the code can be
+inspected, and it uses the FHIR format. Limitations for this problem:
+installation needs technical skill, and the reviewed material does not describe
+temporary link or QR sharing with a clinician.
+
+Table 2.1 compares the reviewed systems with the proposed one. "Not stated"
+means that the feature was not found in the sources reviewed for this chapter;
+it does not prove that the feature is absent. "Partly" means that a record can be
+started by the patient but important functions depend on a provider or
+organization. The comparison also shows where Marjea is weaker: it imports
+no provider records, collects no device data and is only a prototype. The sources
+are [19], [20], [21], [22], [23], [24] and [25].
+
+           Table 2.1: Comparison of the existing systems and the proposed system.
+Feature                    Apple Health MyChart      PKB          Fasten       Marjea
+Works without a            Partly       No           Partly       Yes          Yes
+participating provider
+Imports provider records   Yes          Yes          Yes          FHIR         No
+                                                                  upload
+Connected device data      Yes          Yes          Yes          Planned      No
+Patient chooses what to    Yes          Summary      Yes          Not stated   Yes
+share                                   parts
+Time-limited sharing       Not stated   Yes          Not stated   Not stated   Yes
+QR code for a viewer       Not stated   Share code   Not stated   Not stated   Yes
+without an account
+Patient-approved visit     Not stated   Not stated   Not stated   Not stated   Yes
+summary
+Arabic-first interface     Not stated   Not stated   Not stated   Not stated   Yes
+Mature, widely deployed    Yes          Yes          Yes          No           No
+service
+
+
+
+
+                                              10
+Chapter 3: Planning and Analysis
+
+This chapter presents the planning of the project, the limitations of the existing
+systems, the need for a new system, and the analysis of that system and its
+requirements.
+
+
+3.1 Planning
+Planning covers the feasibility of the project, its estimated cost and its schedule.
+
+3.1.1 Feasibility Study and Estimated Cost
+
+Technical feasibility. The required technologies are established and openly
+documented: React for the user interface, Node.js with the Express framework
+for the API, PostgreSQL for data, and standard browser features for installation
+and speech input. A working version of the main functions already exists. The
+optional AI integration is written but has not yet been run against a live
+provider, which is the main technical item still to be proven.
+
+Economic feasibility. Development uses free tools, and the application runs on
+the team's own computers. A small public demonstration can use free tiers; free
+API instances stop when idle and free databases on the chosen host expire after
+30 days [26]. Table 3.1 summarizes indicative prices in United States dollars,
+as published by the providers and consulted on 30 November 2026.
+
+Operational feasibility. The patient needs only a modern browser. The
+clinician needs only a phone camera and browser, with no account and no
+installation. The interface uses short forms and calm wording in Arabic and
+English. Usability with real participants has not yet been measured and is
+planned for the testing phase.
+
+
+
+
+                                        11
+       Table 3.1: Estimated cost of developing and operating the system (indicative).
+Item                          Type               Estimated cost
+Front-end hosting (Vercel)    Recurring          $0 on the Hobby plan; Pro from $20 per
+                                                 month [27]
+API hosting (Render web       Recurring          $0 on the free instance; smallest paid instance
+service)                                         $7 per month [28]
+Database (Render              Recurring          $0 for a 30-day free database; paid from $6
+PostgreSQL)                                      per month [28], [26]
+Persistent file storage       Recurring          $0.25 per GB per month [28]
+AI provider (optional)        Per use            Gemini free tier for eligible models [29];
+                                                 Claude Sonnet 5.5 at $2 input and $10 output
+                                                 per million tokens [30]
+Translation of typed text     One-off            $0; open models run on the project server
+Development tools             One-off            $0; Visual Studio Code, Git and GitHub free
+                                                 plans
+Developer effort              One-off            Seven students; not charged
+
+
+
+3.1.2 Gantt Chart
+
+The project runs from September 2026 to May 2027. Figure 3.1 shows the
+phases: idea and proposal (about 6 weeks), requirements and analysis (2
+weeks), system design (about 9 weeks), implementation (about 24 weeks),
+integration (about 12 weeks), testing (about 28 weeks, in parallel with
+development) and documentation. Bars before 30 November 2026 show
+completed work based on the project repository; later bars are the plan, aligned
+with the institute's submission dates.
+
+
+
+
+                                            12
+                         Figure 3.1: Project Gantt chart.
+
+3.2 Analysis and Limitations of the Existing System
+   • Apple Health — tied to one phone platform, and record download
+      depends on participating providers.
+   • MyChart — useful only when the patient's healthcare organization uses
+      it; temporary sharing covers a fixed health summary.
+   • Patients Know Best — organized around participating organizations; a
+      patient-approved Arabic pre-visit summary was not found.
+   • Fasten OnPrem — requires self-hosting skills and does not describe
+      temporary QR sharing with a clinician.
+These limitations share a pattern: the stronger the record, the more it depends
+on a platform or an organization, and none of the reviewed material presents
+the whole path from scattered documents to a short, approved, Arabic or
+English summary shared for a limited time as one patient-controlled flow.
+
+
+3.3 Need for a New System
+Patients whose care is spread across unconnected providers need a record that
+they can start alone, in their own language, from the papers and observations
+
+                                       13
+they already have. They also need to decide what a particular clinician sees and
+for how long.
+
+The proposed system offers in one place a patient-owned record with a source
+for every item, a document vault, a visit summary built by program code from
+that record, explicit approval, a frozen copy shared through a temporary QR
+code, immediate revocation and an access history. AI assistance is optional and
+cannot write to the record.
+
+
+3.4 Analysis of the New System
+The requirements are presented from general to detailed: user, system and
+domain requirements, followed by functional and non-functional requirements.
+
+3.4.1 User Requirements
+
+   • Users need to keep their conditions, medicines, allergies, symptoms,
+      visits and documents in one place.
+   • Users need to find an item quickly in Arabic or English, even when it
+      was written in the other language.
+   • Users need to prepare a short summary before a visit and correct it before
+      anyone sees it.
+   • Users need to show chosen information to a clinician and take that access
+      back at any time.
+   • Users need to know where each piece of information came from and
+      whether it has been confirmed.
+   • Users need clear messages when a feature is unavailable or information
+      is not recorded.
+
+
+
+
+                                       14
+3.4.2 System Requirements
+
+  • The system shall authenticate patients and restrict every private request
+     to the signed-in patient's data.
+  • The system shall store health entries, symptoms and document details in
+     a relational database, and files in protected storage outside the public web
+     folder.
+  • The system shall derive a read-only timeline and search results from the
+     current records.
+  • The system shall create share links with unguessable tokens, store only
+     their hashes and enforce expiry and revocation on every request.
+  • The system shall apply safety rules on the server to assistant input and
+     output.
+  • The system shall provide a responsive web interface in right-to-left
+     Arabic and left-to-right English.
+
+3.4.3 Domain Requirements
+
+  • The system must not diagnose, recommend treatment or change a
+     medication dose.
+  • Missing information must be shown as "not recorded" and never
+     interpreted as absent.
+  • Information read by software from a document is a suggestion until the
+     patient confirms it.
+  • Accepted document formats are PDF, PNG and JPEG, checked from the
+     file content.
+  • Numbers, dates and doses must be preserved exactly, including in
+     translation and after voice dictation.
+  • Sharing health information requires the patient's explicit confirmation.
+
+
+
+                                        15
+3.4.4 Functional Requirements
+
+The functional requirements follow the team's requirements specification
+(version 1.2, 1 December 2026). It holds 62 requirements in eleven groups: 50
+are implemented, 4 are built but need an AI provider that has not yet been run,
+2 are built but need clinical review of their wording, and 6 are not provided.
+Each requirement has a stable identifier, an acceptance criterion and a status.
+
+Table 3.2 lists the requirements of the group Account and access.
+
+                Table 3.2: Functional requirements: Account and access.
+ID       Requirement                         Acceptance criterion                          Status
+FR-1.1   The system shall let a person       The password has at least 8 characters,       Implemented
+         create a patient account with an    contains a letter and a number, and is at
+         email address, full name and        most 72 bytes. A weaker password is
+         password.                           rejected with an error code.
+FR-1.2   The system shall require the        A single-use link valid for 24 hours is       Implemented
+         email address to be confirmed       mailed. Sign-in is refused with
+         before the first sign-in.           EMAIL_NOT_VERIFIED until the link is
+                                             used. The link can be sent again.
+FR-1.3   The system shall let a user reset   A single-use link valid for 1 hour is         Implemented
+         a forgotten password by email.      mailed. After a reset every other signed-in
+                                             device is signed out and the owner
+                                             receives a notice by email.
+FR-1.4   The system shall not reveal         Registration, resend and forgot-password      Implemented
+         whether an email address            answer 202 in the same way for known
+         already has an account.             and unknown addresses.
+FR-1.5   The system shall let the patient    A valid login returns a session token. The    Implemented
+         sign in and sign out with email     session identifies the patient profile used
+         and password.                       to scope every later request.
+FR-1.6   The system shall let the patient    Profile, contact, password, language,         Implemented
+         manage account settings.            theme and the assistant switch are saved.
+                                             The name can change once every 30 days.
+FR-1.7   The system shall send account       With SMTP configured, mail is sent. In        Implemented
+         email through a configured          development the links are printed in the
+         SMTP server and shall never         API console. In production without SMTP
+         claim that a message was sent       the API answers 503
+         when it was not.                    EMAIL_NOT_CONFIGURED and the
+                                             screen says email is not set up.
+FR-1.8   The system shall not invent         National id, birth date, gender and phone     Implemented
+         profile fields.                     are optional. Screens show "not recorded"
+                                             or leave the row out.
+
+
+Table 3.3 lists the requirements of the group Health profile and symptoms.
+
+
+
+
+                                                  16
+          Table 3.3: Functional requirements: Health profile and symptoms.
+ID       Requirement                        Acceptance criterion                           Status
+FR-2.1   The system shall let the patient   Create, correct, delete and restore work.      Implemented
+         keep health entries of these       An invalid kind, date or field is rejected.
+         kinds: condition, medication,
+         allergy, procedure, measurement
+         and visit.
+FR-2.2   Each health entry shall keep its   The source is patient, assistant, document     Implemented
+         date, source and review state.     or clinician. The review state is confirmed
+                                            or needs review. Both are shown on the
+                                            entry.
+FR-2.3   The system shall let the patient   A symptom holds description, start,          Implemented
+         record symptoms.                   duration, frequency, severity, better and
+                                            worse factors, notes and related
+                                            documents. A future start date or a severity
+                                            outside 1 to 10 is rejected.
+FR-2.4   The system shall record how        The capture channel is stored as form,         Implemented
+         each symptom was captured.         assistant or voice.
+FR-2.5   Deleting a symptom or an entry     A deleted item disappears from lists and       Implemented
+         shall be reversible.               the timeline and can be brought back with
+                                            undo or restore.
+
+
+Table 3.4 lists the requirements of the group Timeline and search.
+
+                Table 3.4: Functional requirements: Timeline and search.
+ID       Requirement                        Acceptance criterion                           Status
+FR-3.1   The system shall show a read-      Symptoms, patient-recorded visits,             Implemented
+         only timeline built from the       documents, document readings and
+         patient's record.                  clinician-approved records appear in date
+                                            order. No create, update or delete
+                                            operation exists for the timeline.
+FR-3.2   Each timeline event shall show     An event shows its origin, certainty (clear,   Implemented
+         where it came from.                check, conflict or undated), confidence,
+                                            source document, page and passage where
+                                            available.
+FR-3.3   The timeline shall be filterable   Filters by type, center and date; cursor       Implemented
+         and pageable.                      paging; deleted items are hidden.
+FR-3.4   The system shall let the patient   Finds spelling variants and small typos;       Implemented
+         search their own record in         returns only the signed-in patient's items.
+         Arabic or English.
+
+
+Table 3.5 lists the requirements of the group Document vault.
+
+
+
+
+                                                 17
+                  Table 3.5: Functional requirements: Document vault.
+ID       Requirement                         Acceptance criterion                          Status
+FR-4.1   The system shall let the patient    The file type is checked from the bytes,      Implemented
+         upload a PDF, PNG or JPEG file      not the name. Phone photos are
+         up to 4 MB, or take a photo.        downscaled in the browser. Any other
+                                             type, or a larger file, is refused.
+FR-4.2   The system shall store a type,      A document can be linked to a symptom,        Implemented
+         date and provider for each          entry or visit of the same patient only.
+         document and let the patient edit
+         them and link the document.
+FR-4.3   The system shall let the patient    The original is downloadable through an       Implemented
+         list, search and filter documents   authorized route at any time.
+         and always retrieve the original
+         file.
+FR-4.4   The system shall move deleted       A trashed document leaves lists and can be Implemented
+         documents to a trash from which     restored.
+         they can be restored.
+FR-4.5   Vault documents shall belong to     A vault document has no center and is         Implemented
+         the patient only.                   invisible to every center and clinician. A
+                                             clinician can reach it only through a share
+                                             created by the patient.
+FR-4.6   The system shall show the           The states processing, failed and retry are   Implemented
+         processing state of a document      visible to the patient.
+         reading.
+FR-4.7   The system shall offer optional     Reading starts only after the patient         Needs AI
+         AI reading of a document.           confirms that file. Results appear as         provider
+                                             unconfirmed suggestions with page and
+                                             passage. With no provider configured the
+                                             feature says it is off.
+FR-4.8   A suggestion shall become a         Each suggestion can be confirmed or           Implemented
+         health entry only when the          dismissed once. Confirm creates an entry
+         patient confirms it.                with source document and review state
+                                             confirmed. Dismiss marks it rejected.
+
+
+Table 3.6 lists the requirements of the group Visit preparation.
+
+
+
+
+                                                  18
+                  Table 3.6: Functional requirements: Visit preparation.
+ID       Requirement                         Acceptance criterion                          Status
+FR-5.1   The system shall build a visit      The patient may choose a visit date or        Implemented
+         summary draft from the patient's    none. The draft is built by code, not by a
+         record or from chosen timeline      language model.
+         events.
+FR-5.2   Every item in a visit summary       Each source reference is checked to belong Implemented
+         shall carry a verifiable source.    to the patient. A forged reference is
+                                             rejected.
+FR-5.3   The system shall let the patient    Items taken from the record keep their text   Implemented
+         edit the draft.                     and can be removed but not rewritten.
+                                             Sections can be removed. The patient can
+                                             add own questions.
+FR-5.4   The system shall let the patient    Only selected documents are attached to       Implemented
+         select which documents go with      the summary.
+         the summary.
+FR-5.5   A visit summary shall be            Approval needs explicit confirmation.         Implemented
+         approved by the patient before it   Editing an approved summary returns it to
+         can be shared.                      draft. Creating a share from a draft is
+                                             refused.
+FR-5.6   The system shall let the patient    The preview shows exactly the approved        Implemented
+         preview and print a summary.        content.
+FR-5.7   The system shall offer optional     The overview restates only listed items, is   Needs AI
+         overview wording proposed by a      shown to the patient to accept or discard,    provider
+         language model.                     and is rejected if it cites nothing or is
+                                             unsafe.
+
+
+Table 3.7 lists the requirements of the group Assistant, safety and voice.
+
+
+
+
+                                                  19
+            Table 3.7: Functional requirements: Assistant, safety and voice.
+ID       Requirement                          Acceptance criterion                            Status
+FR-6.1   The assistant shall stay off until   With no provider the assistant says it is not Implemented
+         the patient switches it on and       connected. Record search, guided
+         shall say so when it is              symptom capture, summary drafting and
+         unavailable.                         sharing still work.
+FR-6.2   Assistant answers about the          An answer cites sources from the record or Needs AI
+         record shall be grounded and         says "not recorded". A citation that is not provider
+         cited.                               in the record list is dropped. An answer
+                                              with no valid citation becomes "not
+                                              found".
+FR-6.3   The assistant shall never change     It has no write tools. A symptom it             Needs AI
+         the record.                          proposes is a draft that the patient reviews    provider
+                                              and saves. Navigation requests use a
+                                              whitelist.
+FR-6.4   The system shall guide symptom       The flow works without an AI provider           Implemented
+         capture one question at a time.      and ends in a draft that the patient reviews
+                                              before saving.
+FR-6.5   Emergency wording and                The check runs on the server, also on           Needs clinical
+         requests for diagnosis, treatment    symptom form text, and returns fixed            review
+         or a dose change shall receive       Arabic or English text.
+         fixed answers before any model
+         is called.
+FR-6.6   A model reply that advises,          Unsafe output never reaches the patient.        Needs clinical
+         diagnoses or changes a dose                                                          review
+         shall be replaced by a fixed
+         refusal.
+FR-6.7   The assistant context shall be       Only a short text summary of the record is      Implemented
+         minimal.                             sent to a provider. It holds no name,
+                                              national id or contact details.
+FR-6.8   The system shall support voice       Dictation fills a field the patient can edit.   Implemented
+         dictation into editable fields.      Numbers, dates and doses are shown for
+                                              checking before saving. Typing is always
+                                              a full alternative, and unsupported
+                                              browsers fall back to typing.
+
+
+Table 3.8 lists the requirements of the group QR sharing and clinician access.
+
+
+
+
+                                                   20
+         Table 3.8: Functional requirements: QR sharing and clinician access.
+ID       Requirement                          Acceptance criterion                           Status
+FR-7.1   The system shall let the patient     A share needs an approved summary and          Implemented
+         create a temporary share of an       an explicit confirmation after a preview.
+         approved summary.
+FR-7.2   The patient shall control what a     The patient picks the documents, identity      Implemented
+         share contains and how long it       on or off, and a duration from 1 hour up to
+         lasts.                               SHARE_MAX_HOURS. The preview
+                                              equals what the clinician will see.
+FR-7.3   The share link shall be shown        The token is not recoverable afterwards.       Implemented
+         once as a QR code and a link.        To share again the patient revokes and
+                                              creates a new share.
+FR-7.4   A share shall hold a frozen copy     Later edits to the record or the summary       Implemented
+         of what the patient approved.        never change an existing share.
+FR-7.5   The clinician shall read the share   The page is read-only and printable, shows Implemented
+         on a page that needs no account.     only approved content, opens a document
+                                              only if it was granted, and has states for
+                                              invalid, expired, revoked, offline and rate-
+                                              limited.
+FR-7.6   Revocation and expiry shall take     The next request to an expired or revoked      Implemented
+         effect immediately.                  share answers 410. Deleting a document
+                                              removes it from shares at once.
+FR-7.7   The frozen copy of an ended          The copy is erased one day after the link      Implemented
+         share shall be erased.               expires or is revoked.
+FR-7.8   The patient shall see an access      Each view, document open and denied            Implemented
+         history for each share.              attempt is listed with time and device
+                                              class. No address and no content is shown.
+FR-7.9   The patient shall be able to list    Shares appear as active, expired or            Implemented
+         shares and see their status.         revoked.
+
+
+Table 3.9 lists the requirements of the group Translation of typed text.
+
+             Table 3.9: Functional requirements: Translation of typed text.
+ID       Requirement                          Acceptance criterion                           Status
+FR-8.1   Text typed by a person shall be      Each text is shown as written, translated      Implemented
+         shown in the language of the         with a label and a Show original control,
+         page.                                or unavailable with the original and a note.
+                                              The stored original is never changed.
+FR-8.2   Translation shall not use an AI      A local glossary and local machine             Implemented
+         assistant or an external service.    translation are used. A result is accepted
+                                              only if its numbers survive and a round-
+                                              trip check passes. The same wording is
+                                              translated once and reused.
+FR-8.3   The clinician page shall translate   A request for text outside the share is        Implemented
+         only wording that is inside the      refused with not_allowed.
+         share.
+
+
+
+
+                                                   21
+Table 3.10 lists the requirements of the group Notifications, installation and
+interface language.
+
+ Table 3.10: Functional requirements: Notifications, installation and interface language.
+ID        Requirement                         Acceptance criterion                           Status
+FR-9.1    The system shall show in-app        The server creates them after the operation    Implemented
+          notifications to the signed-in      succeeded. The patient can read, dismiss,
+          patient.                            restore and read all. Each has a typed
+                                              destination inside the app. Current event:
+                                              password changed.
+FR-9.2    The application shall be            An install action or manual steps are          Implemented
+          installable and shall protect       offered. An update banner appears when a
+          private data offline.               new version exists. Offline, only the
+                                              interface shell opens and a notice says that
+                                              data needs a connection. /api responses are
+                                              never cached.
+FR-9.3    The interface shall be available    Switching language does not reset a form.      Implemented
+          in Arabic (right to left) and       A light and a dark theme are available.
+          English (left to right).
+
+
+Table 3.11 lists the requirements of the group Audit.
+
+                          Table 3.11: Functional requirements: Audit.
+ID        Requirement                         Acceptance criterion                           Status
+FR-10.1   The system shall log security-      Create, update, delete and restore,            Implemented
+          relevant actions.                   approvals, AI consent, and share creation
+                                              and revocation are logged with ids and
+                                              kinds only, never health content.
+
+
+Table 3.12 lists the requirements of the group Not provided (future work).
+
+            Table 3.12: Functional requirements: Not provided (future work).
+ID        Requirement                         Acceptance criterion                           Status
+FR-F1     Email or push reminders.            Not provided.                                  Future
+FR-F2     Server-side speech transcription.   Not provided. Dictation depends on the         Future
+                                              browser.
+FR-F3     FHIR import and export.             Not provided.                                  Future
+FR-F4     Clinician accounts.                 Not provided. Clinicians read shares           Future
+                                              without an account.
+FR-F5     External identity provider sign-    Not provided.                                  Future
+          in.
+FR-F6     Account deletion path and           Not provided. Required before real people      Future
+          privacy notice.                     use the system.
+
+
+
+
+                                                  22
+Table 3.13 traces each requirement group to its use cases, main database tables
+and API area.
+
+                            Table 3.13: Traceability of requirement groups.
+Requirement group Use case                               Main tables            API area
+Account and access      Create account / sign in         users, auth_tokens     /api/auth/*
+Health profile and      Manage health profile;           health_entries,        /api/record/entries,
+symptoms                Record and review symptoms       symptom_reports        /api/record/symptoms
+Timeline and search     View health timeline             (derived from other    /api/record/events,
+                                                         tables)                /api/record/search
+Document vault          Upload and manage          documents,                   /api/vault/documents
+                        documents; Review document document_links,
+                        suggestions                document_facts
+Visit preparation       Prepare and approve visit        visit_preps            /api/prep
+                        summary
+Assistant, safety,      Ask assistant about own          ai_interactions,       /api/assistant/*
+voice                   record                           patient_profiles
+QR sharing              Create temporary QR share;    record_shares,            /api/shares, /api/share-
+                        Revoke share and inspect      share_documents,          view/*
+                        access history; Read approved share_access_events
+                        shared summary; Open
+                        permitted shared document
+Translation of typed    (supports all screens)           content_translations   /api/translations
+text
+Notifications, install, (supports all screens)           notifications          /api/notifications
+language
+Audit                   (supports all use cases)         audit_logs             (internal)
+Not provided            -                                -                      -
+(future)
+
+
+
+3.4.5 Non-Functional Requirements
+
+The non-functional requirements describe the qualities the system must have,
+not what it does, but how well it does it.
+
+The verification column names the test file or review that gives the evidence.
+No numeric response-time or capacity target has been defined yet; such targets
+are to be agreed with the supervisor, and no usability study has been run. The
+Web Content Accessibility Guidelines (WCAG) [31] serve as a design
+reference for usability.
+
+Table 3.14 lists the requirements for Security.
+
+
+                                                    23
+                     Table 3.14: Non-functional requirements: Security.
+ID        Requirement                         Measure or acceptance                     Verification
+NFR-1.1   Ownership isolation. Every          A row of another patient answers 404, patient-owned-
+          private query shall be filtered     never 403. Other roles answer 403     record.test.ts
+          by the session's patient profile.   PATIENT_PROFILE_REQUIRED.
+NFR-1.2   Share tokens shall be               256 random bits. Only the SHA-256         patient-owned-
+          unguessable and never stored        is stored. The token travels in the       record.test.ts, health-
+          in clear.                           URL fragment, which is not sent to a      units.test.ts
+                                              server.
+NFR-1.3   Public share endpoints shall        60 requests per minute per address        Automated tests,
+          resist abuse and leakage.           and 10 unknown-token attempts per         docs/features/patient
+                                              10 minutes. Responses are no-store,       -record.md
+                                              no-referrer and noindex.
+NFR-1.4   Credentials and account links       Passwords are stored as hashes.           auth.test.ts,
+          shall be protected.                 Account links are 256-bit single-use      access.test.ts,
+                                              tokens stored as SHA-256. Rate            docs/features/accoun
+                                              limits apply per address and per client   ts.md
+                                              on every account endpoint.
+NFR-1.5   Uploaded files shall not be         Files are stored under random UUID        patient-owned-
+          reachable directly.                 names outside the web root and are        record.test.ts
+                                              served only through authorized
+                                              routes. A share streams only the
+                                              documents granted to it.
+NFR-1.6   Secrets shall stay out of the       API keys and SMTP credentials live        Review,
+          code base.                          in .env and are never committed.          SECURITY.md
+
+
+Table 3.15 lists the requirements for Privacy and data protection.
+
+          Table 3.15: Non-functional requirements: Privacy and data protection.
+ID        Requirement                         Measure or acceptance                     Verification
+NFR-2.1   Data minimization towards AI        No name, national id or contact detail    health-units.test.ts
+          providers.                          is sent. Nothing is sent before the
+                                              patient's switch and, for documents,
+                                              per-file confirmation.
+NFR-2.2   The assistant conversation shall Conversation text is held in browser         patient-owned-
+          not be stored.                   memory only. The interaction log             record.test.ts
+                                           keeps metadata: kind, outcome,
+                                           provider, model and latency.
+NFR-2.3   The audit log shall hold no         Entries carry ids and kinds only.         patient-owned-
+          health content.                                                               record.test.ts
+NFR-2.4   The browser shall keep no           No health data in local storage or  Review,
+          health data from the patient        IndexedDB. The service worker never docs/features/pwa.m
+          screens.                            caches /api.                        d
+NFR-2.5   Data shall not be kept longer       The frozen copy of an ended share is      docs/features/patient
+          than needed.                        erased after 1 day. Unused                -record.md,
+                                              translations are pruned after 90 days.    docs/features/translat
+                                              Notifications expire after 90 days.       ion.md
+NFR-2.6   The prototype shall use             Real patient data is forbidden until      Project policy,
+          synthetic data only.                the deployment work in section 6 is       SECURITY.md
+                                              done.
+
+
+
+
+                                                    24
+Table 3.16 lists the requirements for AI safety.
+
+                     Table 3.16: Non-functional requirements: AI safety.
+ID        Requirement                      Measure or acceptance                     Verification
+NFR-3.1   Safety rules shall run on the    Instructions, safety rules and            health-units.test.ts
+          server.                          permissions are not in the browser.
+NFR-3.2   The assistant shall have no      It returns one structured reply. The      health-units.test.ts
+          tools.                           server validates it and replaces unsafe
+                                           output.
+NFR-3.3   Suggestions shall never silently AI readings and drafts stay visibly       patient-owned-
+          become facts.                    unconfirmed until the patient             record.test.ts
+                                           confirms.
+NFR-3.4   Anything written, created or     Record writes, QR creation and            patient-owned-
+          shared on the patient's behalf   sharing each require a patient action.    record.test.ts
+          shall need explicit
+          confirmation.
+
+
+Table 3.17 lists the requirements for Reliability and availability of features.
+
+     Table 3.17: Non-functional requirements: Reliability and availability of features.
+ID        Requirement                      Measure or acceptance                     Verification
+NFR-4.1   AI calls shall be bounded.       A timeout                                 Automated tests,
+                                           (AI_CHAT_TIMEOUT_MS) and an               manual plan
+                                           hourly limit
+                                           (ASSISTANT_MAX_PER_HOUR)
+                                           apply. Errors are shown with a retry.
+NFR-4.2   Features shall degrade           A feature that is off says so.            Manual plan
+          honestly.                        Everything that does not need a
+                                           provider keeps working without one.
+NFR-4.3   A notification problem shall     The error is logged and the operation     Design review,
+          never fail the operation that    completes.                                docs/features/notific
+          caused it.                                                                 ations.md
+NFR-4.4   Database changes shall be        Each migration has a rollback. The CI CI database job
+          additive and reversible.         job migrates an empty database, re-
+                                           runs migrations as a no-op, then rolls
+                                           back and re-applies.
+
+
+Table 3.18 lists the requirements for Usability and accessibility.
+
+
+
+
+                                                  25
+           Table 3.18: Non-functional requirements: Usability and accessibility.
+ID         Requirement                       Measure or acceptance                    Verification
+NFR-5.1    The interface shall be mobile     No horizontal overflow at a width of     Manual plan
+           first.                            375 px.
+NFR-5.2    Arabic shall be the native        Full right-to-left layout. The English   frontend/tests/i18n.te
+           experience.                       text tree has exactly the same keys as   st.ts
+                                             the Arabic one.
+NFR-5.3    The interface shall be easy to    Visible focus, large touch targets,      Manual plan
+           read and operate.                 state never shown by color alone,
+                                             short forms and calm wording.
+NFR-5.4    Missing information shall be      An absent record reads "not              Design review
+           shown honestly.                   recorded", never "absent".
+
+
+Table 3.19 lists the requirements for Compatibility and portability.
+
+          Table 3.19: Non-functional requirements: Compatibility and portability.
+ID         Requirement                       Measure or acceptance                    Verification
+NFR-6.1    Providers shall be replaceable.   AI, document analysis and translation    ai-providers.test.ts
+                                             sit behind interfaces chosen by
+                                             environment variables. The AI
+                                             provider is Anthropic or Gemini, or
+                                             none.
+NFR-6.2    The application shall run in      Voice dictation needs a browser with     Manual plan
+           current desktop and mobile        speech recognition. Installation needs
+           browsers.                         HTTPS, and localhost counts as
+                                             secure.
+NFR-6.3    The application shall run         React with Vite, Node.js with            README.md
+           locally from the repository.      Express, and PostgreSQL, set up with
+                                             the documented npm scripts.
+
+
+Table 3.20 lists the requirements for Maintainability and testability.
+
+          Table 3.20: Non-functional requirements: Maintainability and testability.
+ID         Requirement                       Measure or acceptance                    Verification
+NFR-7.1    The system shall have             Vitest unit tests and Supertest API      backend/tests,
+           automated tests for its rules.    tests against a real database, for       frontend/tests,
+                                             ownership, shares, accounts, timeline    docs/guides/test-
+                                             conflicts and translation. The AI is     plan.md
+                                             forced off in tests.
+NFR-7.2    Strings shall be typed against    A missing translation key fails the      frontend/tests/i18n.te
+           the Arabic source.                build or the test.                       st.ts
+
+
+
+
+                                                   26
+3.5 Advantages of the New System
+   • Patient ownership. The record can be started without any participating
+      provider, unlike a provider portal.
+   • Source on every item. The patient and clinician can tell self-reported,
+      document-derived and confirmed information apart.
+   • Approval before sharing. Only an edited and approved summary can
+      be shared.
+   • Short-lived, revocable access. A frozen copy is shared for a chosen
+      time, can be revoked at once and keeps an access history.
+   • No clinician account. The clinician scans a code and reads a page on
+      any modern phone.
+   • Arabic first. The interface is designed right-to-left, with English,
+      bilingual search and labelled translation.
+   • Honest AI boundary. The assistant is optional, cannot change the
+      record, cites what it uses and refuses medical advice.
+
+
+3.6 User Characteristics
+The system has one signed-in user type, the patient, and one external reader,
+the clinician. Digital and health literacy are expected to vary widely. Table 3.21
+summarizes their characteristics.
+
+            Table 3.21: Characteristics of the intended users of the system.
+User type          Technical      Goals and characteristics
+                   level
+Patient            Basic to       Keeps the record, prepares visits and controls sharing;
+                   moderate       usually on a phone, in Arabic or English.
+Family helper      Basic to       Assists a relative on the relative's own account and
+                   moderate       device; has no separate account.
+Clinician          Moderate       Reads the approved summary quickly during a
+                                  consultation; no account, read-only.
+
+
+
+
+                                          27
+Chapter 4: Design
+
+This chapter describes the constraints, assumptions and risks of the design,
+followed by the database design and the Unified Modeling Language (UML)
+diagrams that guide the implementation.
+
+
+4.1 Design and Implementation Constraints
+   • The front end is a React single-page application and the back end is a
+      REST API written with Node.js, Express and TypeScript, using a
+      PostgreSQL database.
+   • Every private request must be scoped to the patient identified by the
+      session, never by an identifier sent by the client.
+   • The share token is placed in the fragment of the link, so it does not appear
+      in server request logs [13].
+   • The assistant has no write tools; any change to the record passes through
+      the same validated operations used by the forms.
+   • Database changes are additive SQL migrations with rollback scripts, so
+      earlier tables remain although the current application does not use some
+      of them.
+   • Free hosting tiers do not keep local files, so a public deployment needs
+      persistent storage [26].
+
+
+4.2 Assumptions and Dependencies
+The design depends on the following assumptions and external dependencies.
+
+4.2.1 Assumptions
+
+   • Patients have a smartphone or computer with a modern browser and an
+      internet connection.
+
+
+                                       28
+   • The clinician can scan a QR code or open a link during the consultation.
+   • Patients can access the email address used to create the account.
+   • Information typed by the patient is self-reported and is not verified by
+      the system.
+   • All data used during the project is synthetic.
+
+4.2.2 Dependencies
+
+Table 4.1 lists the main external dependencies and the effect of losing each one.
+
+                    Table 4.1: External dependencies and their impact.
+Dependency                Role                          Impact if unavailable
+PostgreSQL                Stores accounts, records,     The application cannot serve data.
+                          shares and logs
+Node.js packages          API, database access,         The back end cannot be built or run;
+(Express, pg,             sessions and password         versions are locked.
+jsonwebtoken, bcryptjs)   hashing
+SMTP email server         Confirmation and password- New sign-up and recovery are
+                          reset messages             unavailable in production; the screen
+                                                     says so.
+AI provider (Anthropic    Assistant answers, document Only these features are off; the rest
+or Google Gemini)         reading, summary wording    keeps working.
+Browser speech            Voice dictation               The patient types instead.
+recognition
+Open translation models   Local translation of typed    The original text is shown with a note.
+                          text
+QR code library           Draws the share code          The patient can still pass the link.
+
+
+
+
+4.3 Risks and Risk Management
+Table 4.2 presents the main technical, safety and schedule risks. Likelihood and
+impact are the team's estimates.
+
+
+
+
+                                              29
+                      Table 4.2: Risk register and mitigation strategies.
+Risk                              Likelihood /    Mitigation
+                                  Impact
+A patient reaches another         Low / High      Ownership filter on every query; a foreign
+patient's data                                    identifier returns "not found"; automated
+                                                  isolation tests.
+A share link or QR code is        Medium / High   Short expiry, instant revocation, selected
+seen by the wrong person                          content only, access history; a passcode is a
+                                                  candidate improvement.
+The assistant gives medical       Medium / High   Fixed answers before the model is called,
+advice or invents facts                           output checks, required citations, no write
+                                                  tools.
+Safety wording is clinically      Medium / High   Marked as not reviewed; clinician review
+inadequate                                        required before any real use.
+A translation changes the         Medium /        Number and round-trip checks, translation
+meaning                           Medium          label, original always available.
+Loss of uploaded files or         Low / High      Documented backup and restore of both;
+database                                          restore must be rehearsed.
+AI provider unavailable or        Medium / Low    Optional feature, replaceable provider, time-
+too costly                                        out and hourly limit.
+Real personal data entered        Medium / High   Synthetic-data rule; privacy notice and account
+into the prototype                                deletion required before real users.
+Integration or testing finishes   Medium /        Milestones, continuous integration and priority
+late                              Medium          for the core record-to-share path.
+
+
+
+
+4.4 Design of the Database (ERD)
+Marjea uses a PostgreSQL database managed through plain SQL migrations.
+The model shows the active patient-owned part of the schema; notification,
+audit and unused legacy tables are omitted.
+
+4.4.1 Entity-Relationship Diagram
+
+The patient profile, which belongs to one user account, is the central entity. It
+owns health entries, symptom reports, documents, visit preparations, record
+shares, translations and AI interaction records. A fact suggested from a
+document can, once confirmed, become a health entry that keeps its source. A
+record share may come from one visit preparation, grants access to chosen
+documents and records access events, as Figure 4.1 shows.
+
+
+                                                 30
+Figure 4.1: Entity-relationship diagram of the database.
+
+
+
+
+                          31
+4.4.2 Mapping of the Entity-Relationship Diagram
+
+Each entity is mapped to one table. One-to-many relationships are represented
+by a foreign key on the "many" side. The many-to-many relationship between
+shares and documents is resolved by a junction table with a composite primary
+key, as listed in Table 4.3.
+
+                    Table 4.3: Mapping of entities to relational tables.
+Entity              Table                    Primary key            Foreign keys
+User account        users                    id                     —
+Account token       auth_tokens              id                     user_id
+Patient profile     patient_profiles         id                     user_id
+Health entry        health_entries           id                     patient_id,
+                                                                    source_document_id,
+                                                                    source_fact_id
+Symptom report      symptom_reports          id                     patient_id
+Document            documents                id                     patient_id
+Suggested fact      document_facts           id                     document_id
+Document link       document_links           document_id,           document_id
+                                             link_type, target_id
+Visit preparation   visit_preps              id                     patient_id
+Record share        record_shares            id                     patient_id, prep_id
+Shared document     share_documents          share_id,              share_id, document_id
+                                             document_id
+Access event        share_access_events      id                     share_id
+AI interaction      ai_interactions          id                     patient_id
+Translation         content_translations     patient_id,            patient_id
+                                             source_hash,
+                                             target_lang
+
+
+The mapping follows these rules: each entity becomes a table whose identifier
+is the primary key; in a one-to-many relationship the key of the one side is
+copied to the many side as a foreign key; in the optional one-to-one relationship
+between a user and a patient profile the foreign key is also unique; an optional
+relationship allows a null foreign key; and dependent entities include the parent
+key in a composite primary key. Table 4.4 lists the 17 relationships.
+
+
+
+
+                                            32
+              Table 4.4: Relationships of the entity-relationship diagram.
+Parent                  Child                        Relationship            Cardinality
+USERS                   PATIENT_PROFILES             account_for             1 : 0..1
+USERS                   AUTH_TOKENS                  issues                  1 : 0..*
+PATIENT_PROFILES        AI_INTERACTIONS              logs_metadata           1 : 0..*
+PATIENT_PROFILES        CONTENT_TRANSLATIONS owns                            1 : 0..*
+PATIENT_PROFILES        HEALTH_ENTRIES               owns                    1 : 0..*
+PATIENT_PROFILES        SYMPTOM_REPORTS              records                 1 : 0..*
+PATIENT_PROFILES        DOCUMENTS                    owns                    1 : 0..*
+PATIENT_PROFILES        VISIT_PREPS                  prepares                1 : 0..*
+PATIENT_PROFILES        RECORD_SHARES                creates                 1 : 0..*
+VISIT_PREPS             RECORD_SHARES                source_prep             0..1 : 0..*
+DOCUMENTS               DOCUMENT_FACTS               has_suggestions         1 : 0..*
+DOCUMENTS               HEALTH_ENTRIES               source_document         0..1 : 0..*
+DOCUMENT_FACTS          HEALTH_ENTRIES               confirmed_into          0..1 : 0..*
+DOCUMENTS               DOCUMENT_LINKS               linked_by               1 : 0..*
+DOCUMENTS               SHARE_DOCUMENTS              included                1 : 0..*
+RECORD_SHARES           SHARE_DOCUMENTS              grants                  1 : 0..*
+RECORD_SHARES           SHARE_ACCESS_EVENTS          records                 1 : 0..*
+
+
+
+4.4.3 Data Flow Diagrams
+
+The data flow diagrams show how data moves between the external entities,
+the processes and the data stores. Figure 4.2 is the context diagram, with the
+system as one process and its four external entities.
+
+
+
+
+                                          33
+Figure 4.2: Context diagram of the system.
+
+
+
+
+                   34
+Figure 4.3 divides the system into six processes and seven data stores.
+
+
+
+
+                      Figure 4.3: Data flow diagram, level 0.
+
+Figure 4.4 details process 4.0, which validates, creates, revokes and reports
+shares.
+
+
+
+
+                                        35
+              Figure 4.4: Data flow diagram, level 1: share record (4.0).
+
+Figure 4.5 details process 5.0, which serves the clinician only while a share is
+valid.
+
+
+
+
+                                          36
+            Figure 4.5: Data flow diagram, level 1: clinician access (5.0).
+
+Figure 4.6 details process 4.2: the token is generated and hashed, and the
+approved content is frozen into a snapshot.
+
+
+
+
+                                          37
+Figure 4.6: Data flow diagram, level 2: token and snapshot (4.2).
+
+
+
+
+                               38
+4.5 Class Diagram
+Figure 4.7 shows the domain objects and their main operations. A
+PatientProfile owns its HealthEntry, SymptomReport, Document, VisitPrep
+and RecordShare objects. DocumentFact suggestions stay separate until the
+patient confirms them, and the AssistantService only reads consented context.
+
+
+
+
+                                     39
+Figure 4.7: Class diagram of the system.
+
+
+
+
+                  40
+4.6 Use Case Diagram
+The system has two human actors and one external system actor.
+
+4.6.1 Primary Use-Case Diagram
+
+The patient creates an account and signs in, manages the health profile and
+symptoms, uploads documents and reviews suggestions, views the timeline,
+prepares and approves a visit summary, creates and revokes shares, and asks
+the assistant about the record. The clinician, who has no account, reads an
+approved shared summary and opens permitted documents. The optional AI
+provider takes part only after the patient's consent. Sharing extends visit
+preparation because it is a separate, optional step. Figure 4.8 shows the primary
+use cases.
+
+
+
+
+                                       41
+                Figure 4.8: Primary use-case diagram of the system.
+
+4.6.2 Use-Case Scenarios
+
+The three most important use cases are described in Table 4.5, Table 4.6 and
+Table 4.7.
+
+
+
+                                        42
+           Table 4.5: Use-case scenario: Prepare and approve a visit summary.
+Field                Description
+Use case             Prepare and approve a visit summary
+Actor                Patient
+Pre-condition        The patient is signed in and has information in the record.
+Main flow            1. The patient starts a new visit preparation. 2. The system builds a
+                     draft with a source for each item. 3. The patient removes items, adds
+                     questions and selects documents. 4. The patient previews and
+                     approves the summary.
+Alternative flow     If the record is empty, the draft has no record items. If a source does
+                     not belong to the patient, it is rejected. Editing an approved
+                     summary returns it to draft.
+Post-condition       An approved summary is saved and can be shared.
+
+
+                Table 4.6: Use-case scenario: Share a summary by QR code.
+Field                Description
+Use case             Share a summary by QR code
+Actor                Patient; Clinician
+Pre-condition        The patient has an approved visit summary.
+Main flow            1. The patient chooses documents, identity and duration. 2. The
+                     system shows a preview. 3. The patient confirms. 4. The system
+                     stores a frozen copy and the token hash and shows the QR code
+                     once. 5. The clinician scans it and reads the page.
+Alternative flow     An invalid duration or an unapproved summary is refused. An
+                     expired or revoked link shows that access has ended. Too many
+                     requests are rate limited.
+Post-condition       The share is active and each access is recorded until it expires or is
+                     revoked.
+
+
+
+
+                                             43
+        Table 4.7: Use-case scenario: Upload a document and review suggestions.
+Field               Description
+Use case            Upload a document and review suggestions
+Actor               Patient; AI provider (optional)
+Pre-condition       The patient is signed in.
+Main flow           1. The patient uploads a file or photograph. 2. The system checks
+                    type and size and stores it. 3. The patient confirms that the file may
+                    be read. 4. Suggestions appear with page and passage. 5. The patient
+                    confirms or dismisses each one.
+Alternative flow    An unsupported or large file is refused. With no provider, the system
+                    says that reading is off. A failed reading can be retried.
+Post-condition      The original is kept; only confirmed suggestions become health
+                    entries.
+
+
+
+4.7 Activity Diagram
+The most important process is preparing a visit and sharing it. The patient opens
+visit preparation; the system loads the records and generates a sourced draft.
+The patient reviews it until deciding to approve. After approval the patient
+chooses an expiry time and confirms. The system validates ownership, approval
+and expiry; a failure returns the patient to the confirmation step, while success
+stores the snapshot, token hash and document permissions. When the clinician
+opens the link, an expired or revoked share is denied; a valid one is logged and
+displayed, with permitted documents available. The patient may revoke the
+share at any time. Figure 4.9 shows this flow.
+
+
+
+
+                                           44
+        Figure 4.9: Activity diagram: preparing and sharing a visit summary.
+
+Adding a document is the second main process. Figure 4.10 shows the upload
+and the consent checks, and Figure 4.11 shows how the patient reviews the
+suggestions read from the document.
+
+
+
+
+                                        45
+Figure 4.10: Flowchart: uploading a document and giving consent.
+
+
+
+
+                              46
+       Figure 4.11: Flowchart: reviewing the suggestions read from a document.
+
+4.8 Sequence Diagram
+Figure 4.12 shows the messages between the patient, the user interface, the API,
+the database and the clinician, in time order. The raw share token is returned
+once to the interface for the QR code and is never stored. On each clinician
+request the API checks expiry and revocation before returning the snapshot or
+a granted document. Revocation sets the revocation time, which blocks later
+requests.
+
+
+
+
+                                         47
+        Figure 4.12: Sequence diagram for sharing a visit summary by QR code.
+
+4.9 State Diagram
+Two related objects have the most important lifecycle. A visit preparation starts
+as a draft, is edited and can be approved; reopening it returns it to editing.
+Confirming a share creates a separate share object, which is active until the
+patient revokes it or its expiry time is reached. Both end states are final: sharing
+again needs a new share. Figure 4.13 shows these states.
+
+                                         48
+Figure 4.13: State diagram of the visit preparation and the share.
+
+
+
+
+                               49
+References
+
+[1] P. Garrett and J. Seidman, “EMR vs EHR – What is the difference?” ONC Blog, Jan. 4,
+       2011. Accessed: Nov. 30, 2026. [Online]. Available:
+       https://healthit.gov/blog/electronic-health-and-medical-records/emr-vs-ehr-
+       difference/
+[2] P. C. Tang, J. S. Ash, D. W. Bates, J. M. Overhage, and D. Z. Sands, “Personal health
+       records: Definitions, benefits, and strategies for overcoming barriers to adoption,” J.
+       Amer. Med. Inform. Assoc., vol. 13, no. 2, pp. 121–126, 2006, doi:
+       10.1197/jamia.M2025.
+[3] R. P. C. Kessels, “Patients’ memory for medical information,” J. Roy. Soc. Med., vol.
+      96, no. 5, pp. 219–222, 2003, doi: 10.1177/014107680309600504.
+[4] T. Delbanco et al., “Inviting patients to read their doctors’ notes: A quasi-experimental
+      study and a look ahead,” Ann. Intern. Med., vol. 157, no. 7, pp. 461–470, 2012, doi:
+      10.7326/0003-4819-157-7-201210020-00002.
+[5] MDN Web Docs, “Service Worker API.” Accessed: Nov. 30, 2026. [Online].
+     Available: https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API
+[6] World Health Organization, Ethics and Governance of Artificial Intelligence for
+     Health. Geneva, Switzerland: WHO, 2021. Accessed: Nov. 30, 2026. [Online].
+     Available: https://www.who.int/publications/i/item/9789240029200
+[7] World Health Organization, “Ethics and governance of artificial intelligence for health:
+     Guidance on large multi-modal models,” WHO, 2025. Accessed: Nov. 30, 2026.
+     [Online]. Available: https://www.who.int/publications/i/item/9789240084759
+[8] MDN Web Docs, “Web Speech API.” Accessed: Nov. 30, 2026. [Online]. Available:
+     https://developer.mozilla.org/en-US/docs/Web/API/Web_Speech_API
+[9] HL7 International, “Introducing HL7 FHIR,” FHIR Release 5. Accessed: Nov. 30,
+     2026. [Online]. Available: https://hl7.org/fhir/summary.html
+[10] J. C. Mandel, D. A. Kreda, K. D. Mandl, I. S. Kohane, and R. B. Ramoni, “SMART
+      on FHIR: A standards-based, interoperable apps platform for electronic health
+      records,” J. Amer. Med. Inform. Assoc., vol. 23, no. 5, pp. 899–908, 2016, doi:
+      10.1093/jamia/ocv189.
+[11] HL7 International, “SMART Health Links specification,” SMART Health Cards and
+      Links IG, v1.0.0. Accessed: Nov. 30, 2026. [Online]. Available:
+      https://hl7.org/fhir/uv/smart-health-cards-and-links/links-specification.html
+[12] DENSO WAVE, “What is a QR Code?” QRcode.com. Accessed: Nov. 30, 2026.
+      [Online]. Available: https://www.qrcode.com/en/about/
+
+
+
+
+                                              50
+[13] T. Berners-Lee, R. Fielding, and L. Masinter, “Uniform Resource Identifier (URI):
+      Generic syntax,” RFC 3986, Jan. 2005. [Online]. Available: https://www.rfc-
+      editor.org/rfc/rfc3986
+[14] OWASP Foundation, “Authorization cheat sheet,” OWASP Cheat Sheet Series.
+      Accessed: Nov. 30, 2026. [Online]. Available:
+      https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html
+[15] OWASP Foundation, “Password storage cheat sheet,” OWASP Cheat Sheet Series.
+      Accessed: Nov. 30, 2026. [Online]. Available:
+      https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html
+[16] M. Jones, J. Bradley, and N. Sakimura, “JSON Web Token (JWT),” RFC 7519, May
+      2015. [Online]. Available: https://www.rfc-editor.org/rfc/rfc7519
+[17] K. Singhal et al., “Large language models encode clinical knowledge,” Nature, vol.
+      620, no. 7972, pp. 172–180, 2023, doi: 10.1038/s41586-023-06291-2.
+[18] Z. Ji et al., “Survey of hallucination in natural language generation,” ACM Comput.
+      Surv., vol. 55, no. 12, pp. 1–38, 2023, doi: 10.1145/3571730.
+[19] Apple, “View health records in Health on iPhone,” iPhone User Guide. Accessed:
+      Nov. 30, 2026. [Online]. Available: https://support.apple.com/guide/iphone/view-
+      health-records-iph2b3a37ddd/ios
+[20] Apple, “Share your data in Health on iPhone,” iPhone User Guide. Accessed: Nov.
+      30, 2026. [Online]. Available: https://support.apple.com/guide/iphone/share-your-
+      health-data-iph5ede58c3d/ios
+[21] Epic Systems, “Explore: What can MyChart do for you?” MyChart. Accessed: Nov.
+      30, 2026. [Online]. Available: https://www.mychart.org/l/en-us/explore/
+[22] Epic Systems, “Share Everywhere.” Accessed: Nov. 30, 2026. [Online]. Available:
+      https://shareeverywhere.epic.com/
+[23] Patients Know Best, “World’s largest personal health record.” Accessed: Nov. 30,
+      2026. [Online]. Available: https://patientsknowbest.com/
+[24] Patients Know Best, “Patients and carers.” Accessed: Nov. 30, 2026. [Online].
+      Available: https://patientsknowbest.com/patients-and-carers/
+[25] Fasten Health, “fasten-onprem,” GitHub repository. Accessed: Nov. 30, 2026.
+      [Online]. Available: https://github.com/fastenhealth/fasten-onprem
+[26] Render, “Deploy for free,” Render Docs. Accessed: Nov. 30, 2026. [Online].
+      Available: https://render.com/docs/free
+[27] Vercel, “Pricing.” Accessed: Nov. 30, 2026. [Online]. Available:
+      https://vercel.com/pricing
+
+
+
+
+                                            51
+[28] Render, “Pricing.” Accessed: Nov. 30, 2026. [Online]. Available:
+      https://render.com/pricing
+[29] Google, “Gemini Developer API pricing.” Accessed: Nov. 30, 2026. [Online].
+      Available: https://ai.google.dev/gemini-api/docs/pricing
+[30] Anthropic, “Pricing,” Claude Platform Docs. Accessed: Nov. 30, 2026. [Online].
+      Available: https://platform.claude.com/docs/en/about-claude/pricing
+[31] W3C, “Web Content Accessibility Guidelines (WCAG) 2.2,” W3C Recommendation,
+     Dec. 12, 2024. Accessed: Nov. 30, 2026. [Online]. Available:
+     https://www.w3.org/TR/WCAG22/
+
+
+
+
+                                           52
+
