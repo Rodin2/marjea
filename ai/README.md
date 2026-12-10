@@ -1,25 +1,61 @@
-# مجلد AI — مكان تكامل رودينا
+# مجلد AI — هيكل RAG + OCR + تقييم (الخطوة 1)
 
-ده المكان المخصص لشغل الـ AI الحقيقي في مشروع Marjea. **دلوقتي الـ AI في النموذج الأولي stub قواعدية (rule-based) فقط** — موجودة في `backend/src/ai.ts` — ومفيش أي LLM ولا API keys.
+الهيكل الجديد جاهز ويشتغل **أوفلاين تماماً، من غير أي API key**. الـ provider الافتراضي `stub`،
+والـ backend مربوط عليه (`POST /api/ai/chat` ينادي `ai/src/answer.ts`).
+الـ stub القديم محفوظ كمرجع في `backend/src/ai-legacy-stub.ts` ولا يُستخدم بعد الآن.
 
-## الحالة الحالية (stub)
+## شجرة الملفات
 
-- `POST /api/ai/chat` بيجاوب بقواعد ثابتة من الداتا الاصطناعية في `backend/src/data.json`
-- مع كل إجابة citations (مصدر + تاريخ) — ولو مفيش مصدر صالح، الرد «مش متسجل» بدل اختراع إجابة
-- أي طلب تشخيص / علاج / تغيير جرعة بيترفض برسالة ثابتة **قبل** أي إجابة (FR-6.5 / FR-6.6)
-- المساعد من غير أدوات كتابة، ومبيعدّلش السجل (NFR-3.x)
+```
+ai/
+├── README.md                  # ده الملف
+├── package.json               # سكربتات: build / eval (تستخدم tsc بتاع الـ backend)
+├── tsconfig.json              # TypeScript صارم، يطلع dist/ + ملفات تعريف (.d.ts)
+├── eval/
+│   └── ground-truth.json      # 5 مستندات اصطناعية (CBC + فيتامين د) مع قيمها الحقيقية
+└── src/
+    ├── types.ts               # الأنواع المشتركة: Chunk, RetrievedChunk, ChatAnswer, ExtractedFact, SafetyCheck
+    ├── config.ts              # الإعدادات من env فقط (AI_PROVIDER/AI_MODEL/AI_TOP_K/AI_TIMEOUT_MS/AI_MAX_CALLS_PER_HOUR)
+    ├── safety.ts              # فحص الأمان (رفض التشخيص/العلاج/الجرعة) + تنقية PII من الـ context
+    ├── chunks.ts              # تحويل سجل المريض (data.json) إلى chunks قصيرة بمصدر وتاريخ ونوع
+    ├── retrieval.ts           # واجهة Embedder + تنفيذ TF-IDF أوفلاين + retrieve(query, chunks, topK)
+    ├── prompts.ts             # تعليمات النظام + بناء الـ context القصير من الـ chunks المسترجعة
+    ├── citations.ts           # فحص الـ citations: الجملة بلا دليل تتحذف، ولو خلصت الجمل → "مش متسجل"
+    ├── answer.ts              # الـ pipeline الكامل: safety → retrieve → prompt → provider → citations
+    ├── ocr.ts                 # واجهة OcrEngine + تنفيذ stub + extractFacts (قيمة + وحدة + ثقة)
+    ├── eval.ts                # سكربت التقييم: يقارن استخراج الـ OCR بالـ ground truth ويطلع field accuracy
+    └── providers/
+        ├── types.ts           # واجهة LlmProvider { generate(prompt) }
+        ├── stub.ts            # التنفيذ الافتراضي: إجابة من قسم "المصادر" في الـ prompt
+        ├── index.ts           # الـ factory: يختار الـ provider من الـ config، ويرجع للـ stub لو الحقيقي مش مهيأ
+        ├── gemini.ts          # TODO (الخطوة 4) — واجهة جاهزة، التنفيذ لسه
+        └── claude.ts          # TODO (الخطوة 4) — واجهة جاهزة، التنفيذ لسه
+```
 
-## اللي لسه يتعمل هنا (خطوات رودينا)
+## كيف يمشي السؤال في الـ pipeline
 
-1. **اختيار الـ provider والموديل**: Gemini أو Claude Sonnet 5.5 — يتسجل الاختيار هنا وفي الفصل 5
-2. **OCR لقراءة المستندات** (`FR-4.7`): محرك OCR يقرأ PDF/PNG/JPEG ويستخرج حقائق مقترحة مع رقم الصفحة — والمريضة تأكد أو ترفض كل اقتراح (`FR-4.8`)
-3. **RAG للشات بوت** (`FR-6.2 / FR-6.3`): تحديد embedding model + chunking + top-k + vector store، وتوثيق طريقة تكوين الـ context القصير اللي بيتبعت للـ provider (من غير اسم أو رقم قومي — FR-6.7)
-4. **صياغة overview لملخص الزيارة** (`FR-5.7`): من عناصر الملخص المعتمد بس، وتترفض لو من غير citations أو غير آمنة
-5. **Dataset اصطناعي + تقييم**: 10–20 مستند مع ground truth، ومقاييس (دقة OCR على مستوى الحقل، نسبة citations صحيحة، نسبة رفض صحيح)
+1. **الأمان** (`safety.ts`): سؤال تشخيص/علاج/جرعة → رفض ثابت قبل أي شيء.
+2. **الاسترجاع** (`retrieval.ts`): السؤال يتحول لـ TF-IDF vector، ويتقارن مع كل chunks السجل، ويرجع أحسن `topK` (الافتراضي 3).
+3. **مفيش مصدر** → "مش متسجل" بدل اختراع إجابة.
+4. **الـ prompt** (`prompts.ts`): تعليمات النظام + context قصير من الـ chunks (من غير اسم/تليفون/عنوان).
+5. **الـ provider** (`providers/`): الـ stub يولّد إجابة من المصادر؛ Gemini/Claude لاحقاً من نفس الواجهة.
+6. **فحص الـ citations** (`citations.ts`): كل جملة لازم يكون لها دليل في الـ chunks، وإلا تتحذف.
 
-## ملفات مقترحة هنا لاحقاً
+## التشغيل والاختبار
 
-- `ocr.ts` — واجهة محرك الـ OCR
-- `rag.ts` — الـ retrieval (embeddings / chunking / top-k)
-- `prompts.ts` — الـ prompts وقواعد الأمان
-- `eval/` — الـ dataset الاصطناعي ونتائج التقييم
+```bash
+# من backend/ — الـ prebuild يبني ai/ أولاً، وبعدين الـ backend
+cd backend && npm run build && npm run start:dist
+# جرّب: POST /api/ai/chat {"question": "الهيموجلوبين كام؟"}
+
+# التقييم (من ai/)
+cd ai && npm run eval
+# يطبع field accuracy على الـ 5 مستندات الاصطناعية
+```
+
+## الخطوات الجاية
+
+- **الخطوة 2 — embedding model حقيقي**: استبدال `TfIdfEmbedder` بتنفيذ `Embedder` بموديل multilingual (مثلاً e5) + حفظ الـ vectors؛ لا يتغير أي ملف آخر.
+- **الخطوة 3 — OCR حقيقي + validation**: تنفيذ `OcrEngine` بـ Tesseract أو TrOCR على صور/PDF حقيقية، وتكبير `eval/ground-truth.json` (10–20 مستند)، وتسجيل CER + field accuracy — ده رد على ملاحظة المعيد ("Not yet validated").
+- **الخطوة 4 — أول مكالمة provider حقيقية**: تنفيذ `providers/gemini.ts` أو `claude.ts` بمفتاح من env فقط، واختبار نفس الـ 3 أسئلة + فحص الـ citations.
+- **الخطوة 5 — صياغة overview لملخص الزيارة** (FR-5.7) من عناصر الملخص المعتمد بس، مع رفض أي مسودة من غير citations.
