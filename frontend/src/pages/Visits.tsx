@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api';
+import { getDoctorQuestions } from '../chatActions';
 import { useI18n } from '../i18n';
 import type { Visits } from '../types';
 
 export default function VisitsPage({ go }: { go: (p: string) => void }) {
-  const { t, trText, trDate } = useI18n();
+  const { t, trText, trDate, lang } = useI18n();
   const [data, setData] = useState<Visits | null>(null);
+  // Questions the patient added from the chatbot ("add this to the doctor's questions").
+  const [chatQuestions] = useState<string[]>(() => getDoctorQuestions());
   useEffect(() => {
     api.visits().then(setData);
   }, []);
@@ -45,6 +48,23 @@ export default function VisitsPage({ go }: { go: (p: string) => void }) {
           <button className="btn btn-ghost">{t('visits.sharingLocked')}</button>
         </div>
       </div>
+
+      {chatQuestions.length > 0 && (
+        <div className="card" style={{ marginBottom: 16 }}>
+          <h3>{t('visits.questions')} <span className="chip">💬 {lang === 'ar' ? 'من الشات' : 'from the chat'}</span></h3>
+          <p className="muted">
+            {lang === 'ar'
+              ? 'أسئلة ضفتيها من مساعد مرجع — هتظهر مع ملخص الزيارة للدكتورة.'
+              : 'Questions you added from the Marjea assistant — they go with the visit summary for the doctor.'}
+          </p>
+          {chatQuestions.map((q, i) => (
+            <div key={i} className="list-row">
+              <span>{q}</span>
+              <span className="chip">{i + 1}</span>
+            </div>
+          ))}
+        </div>
+      )}
 
       <div className="card">
         <h3>{t('visits.past', { n: data.past.length })}</h3>

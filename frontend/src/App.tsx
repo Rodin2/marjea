@@ -132,7 +132,7 @@ function AppInner() {
         </main>
       </div>
 
-      <ChatWidget />
+      <ChatWidget onExplainLab={openLab} onGo={go} />
     </div>
   );
 }
