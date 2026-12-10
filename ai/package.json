@@ -1,1 +1,1 @@
-{"description":"Marjea AI layer — RAG + OCR + evaluation (offline stub, no API keys).","name":"marjea-ai","private":true,"scripts":{"build":"../backend/node_modules/.bin/tsc -p tsconfig.json","eval":"npm run build && node dist/eval.js"},"version":"0.1.0"}
+{"description":"Marjea AI layer — RAG + OCR + evaluation (offline stub, no API keys).","name":"marjea-ai","private":true,"scripts":{"build":"../backend/node_modules/.bin/tsc -p tsconfig.json","eval":"npm run build && node dist/eval.js","trace":"npm run build && node dist/trace.js"},"version":"0.1.0"}

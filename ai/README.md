@@ -22,6 +22,7 @@ ai/
     ├── prompts.ts             # تعليمات النظام + بناء الـ context القصير من الـ chunks المسترجعة
     ├── citations.ts           # فحص الـ citations: الجملة بلا دليل تتحذف، ولو خلصت الجمل → "مش متسجل"
     ├── answer.ts              # الـ pipeline الكامل: safety → retrieve → prompt → provider → citations
+    ├── trace.ts               # أداة رؤية الـ RAG خطوة بخطوة من سطر الأوامر: npm run trace -- "سؤالك"
     ├── ocr.ts                 # واجهة OcrEngine + تنفيذ stub + extractFacts (قيمة + وحدة + ثقة)
     ├── eval.ts                # سكربت التقييم: يقارن استخراج الـ OCR بالـ ground truth ويطلع field accuracy
     └── providers/
@@ -51,6 +52,10 @@ cd backend && npm run build && npm run start:dist
 # التقييم (من ai/)
 cd ai && npm run eval
 # يطبع field accuracy على الـ 5 مستندات الاصطناعية
+
+# رؤية الـ RAG وهو شغال خطوة بخطوة (من ai/)
+cd ai && npm run trace -- "الهيموجلوبين كام؟"
+# يطبع: السؤال ← فحص الأمان ← الـ chunks المسترجعة مع الـ scores ← الـ prompt المختصر ← الإجابة + الـ citations
 ```
 
 ## الخطوات الجاية
