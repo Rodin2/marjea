@@ -4,6 +4,7 @@ import ChatWidget from './components/ChatWidget';
 import { I18nProvider, useI18n } from './i18n';
 import Documents from './pages/Documents';
 import Home from './pages/Home';
+import LabExplainer from './pages/LabExplainer';
 import { EmergencyCard, Support } from './pages/Misc';
 import ProfilePage from './pages/Profile';
 import Summary from './pages/Summary';
@@ -21,6 +22,7 @@ const NAV_ICONS: Record<Page, string> = {
   summary: '🩺',
   emergency: '💳',
   support: '❓',
+  lab: '🧪',
 };
 
 function AppInner() {
@@ -31,6 +33,13 @@ function AppInner() {
   );
   const [online, setOnline] = useState(true);
   const [search, setSearch] = useState('');
+  const [labFrom, setLabFrom] = useState<Page>('documents');
+
+  function openLab() {
+    setLabFrom(page);
+    setPage('lab');
+    window.scrollTo(0, 0);
+  }
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
@@ -112,8 +121,9 @@ function AppInner() {
             </div>
           )}
           {page === 'home' && <Home go={go} />}
-          {page === 'profile' && <ProfilePage />}
-          {page === 'documents' && <Documents />}
+          {page === 'profile' && <ProfilePage onExplainLab={openLab} />}
+          {page === 'documents' && <Documents onExplainLab={openLab} />}
+          {page === 'lab' && <LabExplainer onBack={() => go(labFrom)} />}
           {page === 'timeline' && <Timeline />}
           {page === 'visits' && <VisitsPage go={go} />}
           {page === 'summary' && <Summary />}

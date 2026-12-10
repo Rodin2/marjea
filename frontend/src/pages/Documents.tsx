@@ -11,8 +11,8 @@ const ICONS: Record<string, string> = {
   'نتيجة تحليل': '🧪',
 };
 
-export default function Documents() {
-  const { t, tr, trText, trDate } = useI18n();
+export default function Documents({ onExplainLab }: { onExplainLab?: () => void }) {
+  const { t, tr, trText, trDate, lang } = useI18n();
   const [docs, setDocs] = useState<Doc[]>([]);
   const [type, setType] = useState<string>('الكل');
   const [q, setQ] = useState('');
@@ -75,6 +75,11 @@ export default function Documents() {
                   <div className="muted" style={{ marginTop: 8 }}>
                     {trText(d.source)} · {trDate(d.date)}
                   </div>
+                  {d.type === 'نتيجة تحليل' && onExplainLab && (
+                    <button className="btn" style={{ marginTop: 12, width: '100%' }} onClick={onExplainLab}>
+                      {lang === 'ar' ? '🧪 اشرح لي تحليلي' : '🧪 Explain my lab'}
+                    </button>
+                  )}
                   <div className="menu" style={{ marginTop: 12 }}>
                     <button
                       className="filter-btn"

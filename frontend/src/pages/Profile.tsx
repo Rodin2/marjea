@@ -6,7 +6,7 @@ import type { Medication, Profile } from '../types';
 const TABS = ['أدوية', 'أشعة وتحاليل', 'روشتات وتقارير', 'أخرى'] as const;
 const COUNTS: Record<string, number> = { 'أدوية': 5, 'أشعة وتحاليل': 5, 'روشتات وتقارير': 5, 'أخرى': 3 };
 
-export default function ProfilePage() {
+export default function ProfilePage({ onExplainLab }: { onExplainLab?: () => void }) {
   const { t, tr, trText, trDate, lang } = useI18n();
   const [profile, setProfile] = useState<(Profile & { medications: Medication[] }) | null>(null);
   const [tab, setTab] = useState<(typeof TABS)[number]>('أدوية');
@@ -72,7 +72,28 @@ export default function ProfilePage() {
           <p className="muted">{t('profile.sectionRecords', { n: meds.length, tab: tr(tab) })}</p>
         </div>
       )}
-      {tab !== 'أدوية' && (
+      {tab === 'أشعة وتحاليل' && (
+        <div>
+          <div className="card" style={{ marginBottom: 14 }}>
+            <h3>{tr('صورة دم كاملة (CBC)')}</h3>
+            <p className="muted" style={{ margin: '4px 0' }}>
+              {trDate('8 ديسمبر 2026')} · {trText('معمل المختبر')}
+            </p>
+            <p style={{ margin: '8px 0' }}>
+              {trText('الهيموجلوبين')} 10.4 · {tr('منخفض')} · {trText('فيتامين د')} 18 · {tr('منخفض')}
+            </p>
+            {onExplainLab && (
+              <button className="btn" onClick={onExplainLab}>
+                {lang === 'ar' ? '🧪 اشرح لي تحليلي' : '🧪 Explain my lab'}
+              </button>
+            )}
+          </div>
+          <div className="card">
+            <p>{t('profile.sectionSee', { tab: tr(tab), n: COUNTS[tab] })}</p>
+          </div>
+        </div>
+      )}
+      {tab !== 'أدوية' && tab !== 'أشعة وتحاليل' && (
         <div className="card">
           <p>{t('profile.sectionSee', { tab: tr(tab), n: COUNTS[tab] })}</p>
         </div>

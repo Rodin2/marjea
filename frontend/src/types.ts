@@ -95,4 +95,5 @@ export type Page =
   | 'visits'
   | 'summary'
   | 'emergency'
-  | 'support';
+  | 'support'
+  | 'lab';
