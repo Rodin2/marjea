@@ -1,0 +1,973 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<link rel="icon" href="data:," />
+<title>Marjea — Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#edf2f7; --card:#fff; --ink:#12263a; --ink2:#3d5266; --muted:#71859a;
+    --line:#e3ebf2; --teal:#0a9b84; --teal-d:#077a68; --teal-soft:#e2f4f0;
+    --navy:#143650; --navy2:#1d4a6e; --blue:#3b82c4; --blue-soft:#e7f0fb;
+    --rose:#d9534f; --rose-soft:#fdecec; --amber:#c47b12; --amber-soft:#fdf1dc;
+    --violet:#7c6bd9; --violet-soft:#efecfd; --mint-soft:#e6f6ee;
+    --shadow:0 1px 2px rgba(18,38,58,.04),0 8px 24px -12px rgba(18,38,58,.12);
+    --r:18px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);
+    -webkit-font-smoothing:antialiased;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+  button{font:inherit;cursor:pointer;border:0;background:none;color:inherit;min-height:36px}
+  input{font:inherit}
+  svg{display:block}
+  .ic{width:20px;height:20px;flex:none}
+  .ic path,.ic circle,.ic rect,.ic line,.ic polyline{vector-effect:non-scaling-stroke}
+
+  .app{display:flex;min-height:100dvh}
+
+  /* ---------- Sidebar ---------- */
+  .sidebar{position:sticky;top:0;height:100dvh;width:262px;flex:none;background:#fbfcfe;border-right:1px solid var(--line);
+    display:flex;flex-direction:column;padding:22px 16px 16px;transition:width .3s ease;overflow:hidden;z-index:40}
+  .brand{display:flex;align-items:center;gap:11px;padding:2px 8px 22px;min-height:44px}
+  .brand-mark{width:40px;height:40px;flex:none;border-radius:12px;background:linear-gradient(140deg,#12b79a,#077a68);
+    display:grid;place-items:center;color:#fff;box-shadow:0 8px 18px -8px rgba(10,155,132,.7)}
+  .brand-txt{white-space:nowrap;overflow:hidden;transition:opacity .15s ease,visibility .15s}
+  .brand-txt b{font-size:19px;font-weight:800;letter-spacing:-.02em;display:block;line-height:1.1}
+  .brand-txt span{font-size:12px;color:var(--muted);font-weight:600}
+  .nav-cap{font-size:11px;font-weight:800;letter-spacing:.14em;color:#9db0c2;padding:4px 12px 10px;white-space:nowrap;
+    transition:opacity .15s ease,visibility .15s}
+  nav{display:flex;flex-direction:column;gap:4px}
+  .nav-item{display:flex;align-items:center;gap:12px;padding:0 12px;height:46px;border-radius:13px;color:var(--ink2);
+    font-size:14.5px;font-weight:700;text-align:left;width:100%;transition:background .18s,color .18s;white-space:nowrap}
+  .nav-item .ic{width:21px;height:21px}
+  .nav-item:hover{background:#eef4f9;color:var(--ink)}
+  .nav-item.active{background:var(--navy);color:#fff;box-shadow:0 10px 20px -10px rgba(20,54,80,.65)}
+  .nav-label{overflow:hidden;transition:opacity .15s ease,visibility .15s}
+  .side-foot{margin-top:auto;display:flex;flex-direction:column;gap:10px}
+  .privacy{background:var(--teal-soft);border:1px solid #cdeae2;border-radius:14px;padding:13px 14px;display:flex;gap:10px;
+    white-space:nowrap;overflow:hidden}
+  .privacy .ic{color:var(--teal-d);width:19px;height:19px;margin-top:1px}
+  .privacy b{font-size:13px;display:block}
+  .privacy span{font-size:12px;color:var(--ink2);font-weight:600}
+  .privacy-txt{transition:opacity .15s ease,visibility .15s;overflow:hidden}
+  .collapse-btn{display:flex;align-items:center;gap:12px;padding:0 12px;height:42px;border-radius:12px;color:var(--muted);
+    font-size:13.5px;font-weight:700;width:100%;white-space:nowrap}
+  .collapse-btn:hover{background:#eef4f9;color:var(--ink)}
+  .collapse-btn .ic{transition:transform .3s ease}
+  .patient-chip{display:flex;align-items:center;gap:11px;padding:10px;border:1px solid var(--line);border-radius:14px;background:#fff;white-space:nowrap;overflow:hidden}
+  .avatar{width:38px;height:38px;flex:none;border-radius:11px;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:800;font-size:13px}
+  .patient-chip b{font-size:13.5px;display:block;line-height:1.2}
+  .patient-chip span{font-size:12px;color:var(--muted);font-weight:600}
+  .patient-txt{transition:opacity .15s ease,visibility .15s;overflow:hidden}
+
+  /* Collapsed rail: labels fully hidden (visibility), never overlapping icons */
+  body.rail .sidebar{width:78px;padding-left:12px;padding-right:12px}
+  body.rail .brand{justify-content:center;padding-left:0;padding-right:0}
+  body.rail .brand-txt,body.rail .nav-cap,body.rail .nav-label,body.rail .privacy-txt,body.rail .patient-txt{
+    opacity:0;visibility:hidden;width:0}
+  body.rail .nav-item,body.rail .collapse-btn{justify-content:center;padding:0;gap:0}
+  body.rail .privacy,body.rail .patient-chip{justify-content:center;padding:11px 0}
+  body.rail .collapse-btn .ic{transform:rotate(180deg)}
+
+  /* ---------- Main ---------- */
+  .main{flex:1;min-width:0;display:flex;flex-direction:column}
+  .topbar{position:sticky;top:0;z-index:30;background:rgba(251,252,254,.92);backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);padding:16px 28px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+  .burger{display:none;width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:#fff;place-items:center;color:var(--ink2)}
+  .greet{min-width:0}
+  .greet h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.025em;line-height:1.15}
+  .greet p{margin:3px 0 0;color:var(--muted);font-size:13.5px;font-weight:600}
+  .greet p b{color:var(--teal-d)}
+  .top-actions{margin-left:auto;display:flex;align-items:center;gap:12px}
+  .search{display:flex;align-items:center;gap:9px;background:#f2f6fa;border:1px solid var(--line);border-radius:13px;
+    padding:0 14px;height:44px;width:248px;color:var(--muted)}
+  .search:focus-within{border-color:var(--teal);background:#fff;box-shadow:0 0 0 3px var(--teal-soft)}
+  .search input{border:0;outline:0;background:none;flex:1;min-width:0;font-size:14px;font-weight:600;color:var(--ink);height:100%}
+  .search input::placeholder{color:#93a7ba}
+  .date-chip{display:flex;align-items:center;gap:8px;height:44px;padding:0 15px;border:1px solid var(--line);
+    border-radius:13px;background:#fff;font-size:13.5px;font-weight:700;color:var(--ink2);white-space:nowrap}
+  .icon-btn{position:relative;width:44px;height:44px;border-radius:13px;border:1px solid var(--line);background:#fff;
+    display:grid;place-items:center;color:var(--ink2)}
+  .icon-btn:hover{color:var(--ink);border-color:#c9d8e5}
+  .dot{position:absolute;top:10px;right:11px;width:8px;height:8px;border-radius:50%;background:var(--teal);border:2px solid #fff}
+  .top-patient{display:flex;align-items:center;gap:11px}
+  .top-patient b{font-size:14px;display:block;line-height:1.2;white-space:nowrap}
+  .top-patient span{font-size:12px;color:var(--muted);font-weight:600}
+
+  .content{padding:24px 28px 40px;display:grid;grid-template-columns:minmax(0,1fr) 356px;gap:22px;align-items:start;max-width:1560px;width:100%;margin:0 auto}
+  .col{display:flex;flex-direction:column;gap:22px;min-width:0}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:22px}
+  .card h2{margin:0;font-size:17px;font-weight:800;letter-spacing:-.015em}
+  .card .sub{margin:4px 0 0;color:var(--muted);font-size:13px;font-weight:600}
+  .card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:16px}
+  .link-btn{color:var(--navy);font-size:13.5px;font-weight:800;display:inline-flex;align-items:center;gap:4px;padding:6px 2px;white-space:nowrap}
+  .link-btn:hover{color:var(--teal-d)}
+  .link-btn .ic{width:16px;height:16px}
+
+  /* Stat cards */
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+  .stat{background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:18px;position:relative}
+  .stat-ic{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;margin-bottom:14px}
+  .stat-ic .ic{width:21px;height:21px}
+  .stat .num{font-size:34px;font-weight:800;letter-spacing:-.03em;line-height:1}
+  .stat .lbl{margin-top:6px;color:var(--muted);font-size:13.5px;font-weight:700}
+  .badge{position:absolute;top:16px;right:16px;font-size:11.5px;font-weight:800;padding:4px 9px;border-radius:999px;white-space:nowrap}
+  .b-mint{background:var(--mint-soft);color:#0c7a55}.b-amber{background:var(--amber-soft);color:var(--amber)}
+  .t-blue{background:var(--blue-soft);color:var(--blue)} .t-teal{background:var(--teal-soft);color:var(--teal-d)}
+  .t-rose{background:var(--rose-soft);color:var(--rose)} .t-violet{background:var(--violet-soft);color:var(--violet)}
+  .t-amber{background:var(--amber-soft);color:var(--amber)}
+
+  /* Vitals */
+  .vitals{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .vital{background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:18px}
+  .vital-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .vital-name{display:flex;align-items:center;gap:9px;font-size:13.5px;font-weight:800;color:var(--ink2)}
+  .vital-name .stat-ic{width:34px;height:34px;border-radius:10px;margin:0}
+  .vital-name .ic{width:18px;height:18px}
+  .status{font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;background:var(--mint-soft);color:#0c7a55}
+  .vital-val{margin-top:14px;font-size:30px;font-weight:800;letter-spacing:-.03em;line-height:1}
+  .vital-val small{font-size:13px;font-weight:700;color:var(--muted);letter-spacing:0}
+  .spark{margin-top:10px;width:100%;height:44px}
+  .vital-note{margin-top:8px;font-size:12px;color:var(--muted);font-weight:600}
+
+  /* Chart */
+  .range-chip{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:#f7fafc;border-radius:999px;
+    padding:7px 13px;font-size:12.5px;font-weight:800;color:var(--ink2);white-space:nowrap}
+  .range-chip .ic{width:15px;height:15px;color:var(--muted)}
+  .chart-wrap{position:relative}
+  .chart{width:100%;height:auto}
+  .chart-tip{position:absolute;pointer-events:none;background:var(--navy);color:#fff;font-size:12px;font-weight:700;
+    padding:6px 10px;border-radius:9px;transform:translate(-50%,-130%);opacity:0;transition:opacity .15s;white-space:nowrap;z-index:2}
+  .chart-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:10px;font-size:12.5px;color:var(--muted);font-weight:700;flex-wrap:wrap}
+  .legend{display:inline-flex;align-items:center;gap:8px}
+  .legend i{width:10px;height:10px;border-radius:3px;background:var(--teal);display:inline-block}
+
+  /* Records */
+  .record{display:flex;align-items:center;gap:15px;padding:15px 2px;border-top:1px solid #eef3f8}
+  .record:first-of-type{border-top:0}
+  .rec-ic{width:46px;height:46px;flex:none;border-radius:14px;display:grid;place-items:center}
+  .rec-ic .ic{width:22px;height:22px}
+  .rec-main{flex:1;min-width:0}
+  .rec-main b{font-size:15px;font-weight:800;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rec-meta{margin-top:3px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);font-weight:600}
+  .src{background:#f2f6fa;border:1px solid var(--line);border-radius:7px;padding:2px 8px;font-size:11.5px;font-weight:700;color:var(--ink2)}
+  .rec-date{font-size:13px;color:var(--muted);font-weight:700;white-space:nowrap}
+  .view-btn{display:inline-flex;align-items:center;gap:3px;border:1px solid var(--line);background:#fff;border-radius:11px;
+    padding:0 13px;height:38px;font-size:13px;font-weight:800;color:var(--navy)}
+  .view-btn:hover{border-color:var(--teal);color:var(--teal-d);background:var(--teal-soft)}
+  .view-btn .ic{width:15px;height:15px}
+  .records-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid #eef3f8;padding-top:15px;margin-top:4px;font-size:13px;color:var(--muted);font-weight:600;flex-wrap:wrap}
+  .no-results{display:none;padding:26px 4px;text-align:center;color:var(--muted);font-weight:700;font-size:14px}
+
+  /* Right rail */
+  .snap-sec{padding:15px 0;border-top:1px solid #eef3f8}
+  .snap-sec:first-of-type{border-top:0;padding-top:4px}
+  .snap-cap{font-size:11px;font-weight:800;letter-spacing:.13em;color:#93a7ba;margin-bottom:10px}
+  .chips{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{font-size:13px;font-weight:700;padding:6px 12px;border-radius:9px}
+  .chip-rose{background:var(--rose-soft);color:#b03a37;border:1px solid #f6d5d4}
+  .chip-blue{background:#f2f6fa;color:var(--ink2);border:1px solid var(--line)}
+  .bp-row{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+  .bp-row b{font-size:21px;font-weight:800;letter-spacing:-.02em}
+  .bp-row span{font-size:12.5px;color:var(--muted);font-weight:700}
+  .med-row{display:flex;justify-content:space-between;gap:10px;padding:5px 0;font-size:14px}
+  .med-row b{font-weight:800}
+  .med-row span{color:var(--muted);font-weight:600;font-size:13px;white-space:nowrap}
+
+  .rings{display:grid;grid-template-columns:1fr 1fr;gap:12px;text-align:center}
+  .ring-box{background:#f7fafc;border:1px solid #e9f0f6;border-radius:15px;padding:16px 8px 13px}
+  .ring{position:relative;width:104px;height:104px;margin:0 auto}
+  .ring svg{width:104px;height:104px;transform:rotate(-90deg)}
+  .ring .track{fill:none;stroke:#e6edf4;stroke-width:10}
+  .ring .prog{fill:none;stroke-width:10;stroke-linecap:round;transition:stroke-dashoffset 1.1s ease}
+  .ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:21px;font-weight:800;letter-spacing:-.02em}
+  .ring-lbl{margin-top:11px;font-size:13px;font-weight:800;color:var(--ink2)}
+  .activity{margin-top:18px}
+  .activity-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+  .activity-head b{font-size:14px;font-weight:800}
+  .activity-head span{font-size:12px;color:var(--muted);font-weight:700}
+  .bars{display:grid;grid-template-columns:repeat(7,1fr);gap:9px;align-items:end;height:86px}
+  .bar-col{display:flex;flex-direction:column;align-items:center;gap:7px;height:100%;justify-content:flex-end}
+  .bar{width:100%;max-width:26px;border-radius:7px 7px 4px 4px;background:linear-gradient(180deg,#2bc4a6,var(--teal));
+    min-height:8px;transition:height .9s ease}
+  .bar.dim{background:#d9e6ef}
+  .bar-col span{font-size:11px;font-weight:800;color:var(--muted)}
+  .bar-col.today span{color:var(--teal-d)}
+
+  .appt{border:1px solid #cdeae2;background:linear-gradient(160deg,#f2fbf8,#fff 62%)}
+  .confirmed{display:inline-flex;align-items:center;gap:5px;background:var(--mint-soft);color:#0c7a55;
+    font-size:12px;font-weight:800;padding:5px 11px;border-radius:999px;white-space:nowrap}
+  .confirmed .ic{width:14px;height:14px}
+  .appt-row{display:flex;align-items:center;gap:15px}
+  .date-block{width:60px;height:64px;flex:none;border-radius:15px;background:var(--navy);color:#fff;display:flex;
+    flex-direction:column;align-items:center;justify-content:center;line-height:1.05}
+  .date-block b{font-size:23px;font-weight:800}
+  .date-block span{font-size:11px;font-weight:800;letter-spacing:.12em;color:#a9c6dc}
+  .appt-main{flex:1;min-width:0}
+  .appt-main b{font-size:16px;font-weight:800;display:block}
+  .appt-main .what{color:var(--ink2);font-size:13.5px;font-weight:600;margin-top:2px}
+  .appt-main .when{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:13px;font-weight:700;margin-top:6px}
+  .appt-main .when .ic{width:15px;height:15px}
+
+  .ask-head{display:flex;align-items:center;gap:11px;margin-bottom:10px}
+  .ask-head .stat-ic{margin:0;width:38px;height:38px;border-radius:12px}
+  .q-chip{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1px solid var(--line);background:#fbfcfe;
+    border-radius:13px;padding:0 14px;min-height:46px;font-size:13.5px;font-weight:700;color:var(--ink2);margin-top:9px}
+  .q-chip:hover{border-color:var(--teal);background:var(--teal-soft);color:var(--ink)}
+  .q-chip .ic{width:16px;height:16px;color:var(--teal);flex:none}
+  .q-chip .chev{margin-left:auto;color:#b3c3d2}
+  .answer{display:none;margin-top:14px;background:var(--teal-soft);border:1px solid #cdeae2;border-radius:14px;padding:14px 15px}
+  .answer.show{display:block}
+  .answer p{margin:0;font-size:13.5px;line-height:1.55;font-weight:600;color:var(--ink2)}
+  .answer p b{color:var(--ink)}
+  .answer .cite{margin-top:9px;display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:800;color:var(--teal-d);
+    background:#fff;border:1px solid #cdeae2;border-radius:8px;padding:4px 9px}
+  .ask-form{display:flex;gap:9px;margin-top:14px}
+  .ask-form input{flex:1;min-width:0;height:46px;border:1px solid var(--line);border-radius:13px;padding:0 14px;
+    font-size:13.5px;font-weight:600;outline:0;background:#fbfcfe;color:var(--ink)}
+  .ask-form input:focus{border-color:var(--teal);background:#fff;box-shadow:0 0 0 3px var(--teal-soft)}
+  .send-btn{width:46px;height:46px;flex:none;border-radius:13px;background:var(--teal);color:#fff;display:grid;place-items:center}
+  .send-btn:hover{background:var(--teal-d)}
+  .safety{display:flex;gap:8px;margin-top:13px;font-size:12px;line-height:1.5;color:var(--muted);font-weight:600}
+  .safety .ic{width:16px;height:16px;color:var(--teal);flex:none;margin-top:1px}
+
+  .share-row{display:flex;align-items:center;gap:13px}
+  .share-row .stat-ic{margin:0;width:42px;height:42px}
+  .share-row .grow{flex:1;min-width:0}
+  .share-row b{font-size:15px;font-weight:800;display:block}
+  .share-row span{font-size:13px;color:var(--muted);font-weight:600}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:40px;padding:0 17px;border-radius:12px;
+    font-size:13.5px;font-weight:800;border:1px solid var(--line);background:#fff;color:var(--navy);white-space:nowrap}
+  .btn:hover{border-color:var(--teal);color:var(--teal-d)}
+  .btn-primary{background:var(--teal);border-color:var(--teal);color:#fff}
+  .btn-primary:hover{background:var(--teal-d);color:#fff}
+
+  /* Modal / toast / drawer */
+  .scrim{position:fixed;inset:0;background:rgba(14,32,48,.48);backdrop-filter:blur(3px);z-index:60;display:none;
+    align-items:center;justify-content:center;padding:18px}
+  .scrim.open{display:flex}
+  .modal{background:#fff;border-radius:20px;max-width:480px;width:100%;padding:26px;box-shadow:0 30px 60px -20px rgba(14,32,48,.4);
+    max-height:88dvh;overflow:auto}
+  .modal-head{display:flex;align-items:flex-start;gap:14px;margin-bottom:16px}
+  .modal-head .rec-ic{width:50px;height:50px}
+  .modal h3{margin:0;font-size:18px;font-weight:800;letter-spacing:-.015em}
+  .modal .m-sub{color:var(--muted);font-size:13px;font-weight:600;margin-top:3px}
+  .x-btn{margin-left:auto;width:38px;height:38px;flex:none;border-radius:11px;border:1px solid var(--line);display:grid;place-items:center;color:var(--muted)}
+  .kv{display:flex;justify-content:space-between;gap:16px;padding:11px 0;border-top:1px solid #eef3f8;font-size:14px}
+  .kv span{color:var(--muted);font-weight:700}
+  .kv b{font-weight:800;text-align:right}
+  .modal p.note{font-size:13.5px;line-height:1.6;color:var(--ink2);font-weight:600;background:#f7fafc;border:1px solid #e9f0f6;border-radius:13px;padding:13px 15px}
+  .share-link{display:flex;gap:9px;margin-top:14px}
+  .share-link input{flex:1;min-width:0;height:44px;border:1px solid var(--line);border-radius:12px;padding:0 13px;
+    font-size:13px;font-weight:700;color:var(--ink2);background:#f7fafc;outline:0}
+  .toast{position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    transform:translate(-50%,16px);background:var(--navy);color:#fff;font-size:13.5px;font-weight:700;
+    padding:12px 18px;border-radius:13px;box-shadow:0 16px 34px -12px rgba(14,32,48,.55);opacity:0;pointer-events:none;
+    transition:opacity .25s,transform .25s;z-index:80;max-width:calc(100vw - 32px);text-align:center}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  .notif-pop{position:absolute;top:calc(100% + 10px);right:0;width:300px;background:#fff;border:1px solid var(--line);
+    border-radius:16px;box-shadow:0 24px 48px -18px rgba(14,32,48,.35);padding:10px;display:none;z-index:50}
+  .notif-pop.open{display:block}
+  .notif-pop h4{margin:6px 8px 8px;font-size:14px;font-weight:800}
+  .notif{display:flex;gap:11px;padding:10px 8px;border-radius:12px}
+  .notif:hover{background:#f4f8fb}
+  .notif .stat-ic{width:36px;height:36px;border-radius:11px;margin:0}
+  .notif b{font-size:13px;display:block}
+  .notif span{font-size:12px;color:var(--muted);font-weight:600}
+  .bell-wrap{position:relative}
+  .drawer-scrim{position:fixed;inset:0;background:rgba(14,32,48,.45);z-index:39;display:none}
+  .flash{animation:flash 1.2s ease}
+  @keyframes flash{0%{box-shadow:0 0 0 3px rgba(10,155,132,.55)}100%{box-shadow:var(--shadow)}}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+
+  /* ---------- Responsive ---------- */
+  .section-head{display:flex;align-items:baseline;justify-content:space-between;gap:14px;margin:2px 2px 14px}
+  .section-head h2{margin:0;font-size:17px;font-weight:800;letter-spacing:-.015em}
+  .section-head span{font-size:12.5px;color:var(--muted);font-weight:700;white-space:nowrap}
+  @media (max-width:1520px){ .search{width:224px} .date-chip{padding:0 12px} }
+  @media (max-width:1380px){ .content{grid-template-columns:minmax(0,1fr) 326px} .search{width:220px} }
+  @media (max-width:1180px){
+    .content{grid-template-columns:minmax(0,1fr)}
+    .rail-col{display:grid;grid-template-columns:1fr 1fr;align-items:start}
+    .date-chip{display:none}
+  }
+  @media (max-width:1023px){
+    /* auto rail: labels fully hidden, no overlap */
+    .sidebar{width:78px;padding-left:12px;padding-right:12px}
+    .brand{justify-content:center;padding-left:0;padding-right:0}
+    .brand-txt,.nav-cap,.nav-label,.privacy-txt,.patient-txt{opacity:0;visibility:hidden;width:0}
+    .nav-item,.collapse-btn{justify-content:center;padding:0;gap:0}
+    .privacy,.patient-chip{justify-content:center;padding:11px 0}
+    .collapse-btn{display:none}
+    .stats{grid-template-columns:repeat(2,1fr)}
+  }
+  @media (max-width:760px){
+    .sidebar{position:fixed;left:0;top:0;width:262px;padding:22px 16px 16px;display:none;
+      box-shadow:24px 0 48px -24px rgba(14,32,48,.4)}
+    body.drawer .sidebar{display:flex}
+    body.drawer .drawer-scrim{display:block}
+    .brand{justify-content:flex-start}
+    .brand-txt,.nav-cap,.nav-label,.privacy-txt,.patient-txt{opacity:1;visibility:visible;width:auto}
+    .nav-item{justify-content:flex-start;padding:0 12px;gap:12px}
+    .privacy,.patient-chip{justify-content:flex-start;padding:13px 14px}
+    .patient-chip{padding:10px}
+    .burger{display:grid;flex:none}
+    .topbar{padding:14px 16px;gap:12px}
+    .greet{flex:1;min-width:0}
+    .greet h1{font-size:21px}
+    .greet p{font-size:12.5px}
+    .top-patient .who{display:none}
+    .top-actions{flex:1 1 100%;margin-left:0;min-width:0}
+    .search{flex:1;width:auto;min-width:0}
+    .rec-main b{white-space:normal}
+    .content{padding:18px 16px 34px;gap:16px}
+    .col{gap:16px}
+    .rail-col{grid-template-columns:minmax(0,1fr)}
+    .vitals{grid-template-columns:minmax(0,1fr)}
+    .card{padding:18px}
+    .rec-date{display:none}
+    .record{gap:12px}
+  }
+  @media (max-width:430px){
+    .stats{gap:12px}
+    .stat{padding:15px}
+    .stat .num{font-size:28px}
+    .badge{top:12px;right:12px}
+    .rings{grid-template-columns:1fr 1fr}
+    .ring{width:92px;height:92px}.ring svg{width:92px;height:92px}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ===== Sidebar ===== -->
+  <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2.5-6 4 12L16 12h5"/></svg>
+      </div>
+      <div class="brand-txt"><b>Marjea</b><span>Personal Health Record</span></div>
+    </div>
+    <div class="nav-cap">MY HEALTH</div>
+    <nav id="nav">
+      <button class="nav-item active" data-go="top" title="Dashboard"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg><span class="nav-label">Dashboard</span></button>
+      <button class="nav-item" data-go="recordsCard" title="Timeline"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2.5-6 4 12L16 12h5"/></svg><span class="nav-label">Timeline</span></button>
+      <button class="nav-item" data-go="snapshotCard" title="My Medical File"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M9 8h6M9 12h6M9 16h4"/></svg><span class="nav-label">My Medical File</span></button>
+      <button class="nav-item" data-go="chartCard" title="My Documents"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg><span class="nav-label">My Documents</span></button>
+      <button class="nav-item" data-go="askCard" title="AI Assistant"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.7 4.6L18 9.3l-4.3 1.7L12 15.6l-1.7-4.6L6 9.3l4.3-1.7z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg><span class="nav-label">AI Assistant</span></button>
+      <button class="nav-item" data-go="apptCard" title="Visits"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span class="nav-label">Visits</span></button>
+      <button class="nav-item" data-go="shareCard" title="Prepare Documents"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span class="nav-label">Prepare Documents</span></button>
+    </nav>
+    <div class="side-foot">
+      <div class="privacy">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z"/><path d="M9.5 12l2 2 3.5-4"/></svg>
+        <div class="privacy-txt"><b>Private by default</b><span>You choose what to share</span></div>
+      </div>
+      <button class="collapse-btn" id="collapseBtn" aria-label="Collapse sidebar">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+        <span class="nav-label">Collapse</span>
+      </button>
+      <div class="patient-chip">
+        <div class="avatar" aria-hidden="true">MA</div>
+        <div class="patient-txt"><b>Mohamed Al-Mansour</b><span>Patient</span></div>
+      </div>
+    </div>
+  </aside>
+  <div class="drawer-scrim" id="drawerScrim"></div>
+
+  <!-- ===== Main ===== -->
+  <div class="main" id="top">
+    <header class="topbar">
+      <button class="burger" id="burger" aria-label="Open menu">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <div class="greet">
+        <h1>Good morning, Mohamed</h1>
+        <p><b>2 new records</b> were added to your file this week. Hope you're feeling well today.</p>
+      </div>
+      <div class="top-actions">
+        <label class="search">
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:18px;height:18px"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          <input id="searchInput" type="search" placeholder="Search your records…" aria-label="Search your records">
+        </label>
+        <div class="date-chip">
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:17px;height:17px"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+          Wed, 9 Dec 2026
+        </div>
+        <div class="bell-wrap">
+          <button class="icon-btn" id="bellBtn" aria-label="Notifications">
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 9a6 6 0 1 0-12 0c0 6-2.5 7-2.5 7h17S18 15 18 9"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg>
+            <span class="dot" id="bellDot"></span>
+          </button>
+          <div class="notif-pop" id="notifPop" role="dialog" aria-label="Notifications">
+            <h4>Notifications</h4>
+            <div class="notif">
+              <div class="stat-ic t-amber"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3h4M11 3v6l-5 9a2 2 0 0 0 1.8 3h8.4A2 2 0 0 0 18 18l-5-9V3"/></svg></div>
+              <div><b>Blood Test Results – CBC added</b><span>09 Dec 2026 · Eternitymed</span></div>
+            </div>
+            <div class="notif">
+              <div class="stat-ic t-teal"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></div>
+              <div><b>Visit confirmed with Dr. Hala Fahmy</b><span>Fri, 18 Dec · 10:30 AM</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="top-patient">
+          <div class="avatar" aria-hidden="true">MA</div>
+          <div class="who"><b>Mohamed Al-Mansour</b><span>Patient</span></div>
+        </div>
+      </div>
+    </header>
+
+    <div class="content">
+      <!-- ===== Center column ===== -->
+      <div class="col">
+        <section class="stats" aria-label="Your file at a glance">
+          <div class="stat">
+            <div class="stat-ic t-blue"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></div>
+            <span class="badge b-mint">3 new</span>
+            <div class="num">24</div><div class="lbl">Medical records</div>
+          </div>
+          <div class="stat">
+            <div class="stat-ic t-teal"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg></div>
+            <div class="num">12</div><div class="lbl">Documents</div>
+          </div>
+          <div class="stat">
+            <div class="stat-ic t-rose"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/></svg></div>
+            <div class="num">2</div><div class="lbl">Allergies</div>
+          </div>
+          <div class="stat">
+            <div class="stat-ic t-violet"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></div>
+            <span class="badge b-amber">Next 18 Dec</span>
+            <div class="num">2</div><div class="lbl">Upcoming visits</div>
+          </div>
+        </section>
+
+        <section aria-label="Vitals trends">
+          <div class="section-head"><h2>Vitals Trends</h2><span>Latest readings from your file</span></div>
+          <div class="vitals">
+            <div class="vital">
+              <div class="vital-top">
+                <div class="vital-name"><span class="stat-ic t-rose"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5S4 15.5 4 9.8A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8 3.8c0 5.7-8 10.7-8 10.7z"/></svg></span>Heart Rate</div>
+                <span class="status">Normal</span>
+              </div>
+              <div class="vital-val">72 <small>bpm</small></div>
+              <svg class="spark" viewBox="0 0 220 48" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M2 34 L28 30 L48 36 L70 24 L92 30 L114 18 L136 26 L158 16 L180 22 L202 14 L218 18" fill="none" stroke="#e0655f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M2 34 L28 30 L48 36 L70 24 L92 30 L114 18 L136 26 L158 16 L180 22 L202 14 L218 18 L218 48 L2 48 Z" fill="rgba(224,101,95,.10)"/>
+              </svg>
+              <div class="vital-note">Resting · last 7 days</div>
+            </div>
+            <div class="vital">
+              <div class="vital-top">
+                <div class="vital-name"><span class="stat-ic t-blue"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2.5-6 4 12L16 12h5"/></svg></span>Blood Pressure</div>
+                <span class="status">Stable</span>
+              </div>
+              <div class="vital-val">128/82 <small>mmHg</small></div>
+              <svg class="spark" viewBox="0 0 220 48" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M2 20 L30 24 L55 18 L82 26 L108 22 L134 28 L160 20 L186 24 L218 19" fill="none" stroke="#3b82c4" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M2 20 L30 24 L55 18 L82 26 L108 22 L134 28 L160 20 L186 24 L218 19 L218 48 L2 48 Z" fill="rgba(59,130,196,.10)"/>
+              </svg>
+              <div class="vital-note">Measured 02 Dec 2026</div>
+            </div>
+            <div class="vital">
+              <div class="vital-top">
+                <div class="vital-name"><span class="stat-ic t-teal"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5s6 6.6 6 11a6 6 0 1 1-12 0c0-4.4 6-11 6-11z"/></svg></span>Hemoglobin</div>
+                <span class="status">Normal</span>
+              </div>
+              <div class="vital-val">14.2 <small>g/dL</small></div>
+              <svg class="spark" viewBox="0 0 220 48" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M2 36 L34 32 L66 34 L98 26 L130 28 L162 20 L194 22 L218 15" fill="none" stroke="#0a9b84" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M2 36 L34 32 L66 34 L98 26 L130 28 L162 20 L194 22 L218 15 L218 48 L2 48 Z" fill="rgba(10,155,132,.10)"/>
+              </svg>
+              <div class="vital-note">From CBC · 09 Dec 2026</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card" id="chartCard">
+          <div class="card-head">
+            <div><h2>Records added over time</h2><p class="sub">Documents added to your record each month</p></div>
+            <span class="range-chip"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>Last 12 months</span>
+          </div>
+          <div class="chart-wrap">
+            <div class="chart-tip" id="chartTip"></div>
+            <svg class="chart" id="mainChart" viewBox="0 0 760 300" role="img" aria-label="Line chart: records added each month from January to December, rising to 6 in December, 24 in total"></svg>
+          </div>
+          <div class="chart-foot">
+            <span class="legend"><i></i>Documents added</span>
+            <span>24 records in total</span>
+          </div>
+        </section>
+
+        <section class="card" id="recordsCard">
+          <div class="card-head">
+            <div><h2>Recent records</h2><p class="sub">Newest first, each one keeps its source</p></div>
+            <button class="link-btn" id="viewAllBtn">View all records
+              <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+            </button>
+          </div>
+          <div id="recordsList"></div>
+          <div class="no-results" id="noResults">No records match your search.</div>
+          <div class="records-foot">
+            <span id="showingTxt">Showing 5 of 24 records</span>
+            <button class="link-btn" id="timelineBtn" style="color:var(--teal-d)">Full timeline
+              <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+            </button>
+          </div>
+        </section>
+      </div>
+
+      <!-- ===== Right rail ===== -->
+      <div class="col rail-col">
+        <section class="card" id="snapshotCard">
+          <div class="card-head" style="margin-bottom:8px">
+            <div><h2>Health snapshot</h2><p class="sub">The essentials at a glance</p></div>
+          </div>
+          <div class="snap-sec">
+            <div class="snap-cap">ALLERGIES</div>
+            <div class="chips"><span class="chip chip-rose">Penicillin</span><span class="chip chip-rose">Soy</span></div>
+          </div>
+          <div class="snap-sec">
+            <div class="snap-cap">CONDITIONS</div>
+            <div class="chips"><span class="chip chip-blue">Hypertension</span></div>
+          </div>
+          <div class="snap-sec">
+            <div class="snap-cap">LAST BLOOD PRESSURE</div>
+            <div class="bp-row"><b>128 / 82</b><span>02 Dec 2026</span></div>
+          </div>
+          <div class="snap-sec" style="padding-bottom:2px">
+            <div class="snap-cap">CURRENT MEDICATIONS</div>
+            <div class="med-row"><b>Lisinopril 5 mg</b><span>daily</span></div>
+            <div class="med-row"><b>Paracetamol 500 mg</b><span>as needed</span></div>
+          </div>
+        </section>
+
+        <section class="card" aria-label="Health overview">
+          <div class="card-head">
+            <div><h2>Health overview</h2><p class="sub">This week, from your file</p></div>
+          </div>
+          <div class="rings">
+            <div class="ring-box">
+              <div class="ring">
+                <svg viewBox="0 0 104 104"><circle class="track" cx="52" cy="52" r="45"/><circle class="prog" id="ringHealth" cx="52" cy="52" r="45" stroke="#0a9b84"/></svg>
+                <b>75%</b>
+              </div>
+              <div class="ring-lbl">General Health</div>
+            </div>
+            <div class="ring-box">
+              <div class="ring">
+                <svg viewBox="0 0 104 104"><circle class="track" cx="52" cy="52" r="45"/><circle class="prog" id="ringWater" cx="52" cy="52" r="45" stroke="#3b82c4"/></svg>
+                <b>83%</b>
+              </div>
+              <div class="ring-lbl">Water Balance</div>
+            </div>
+          </div>
+          <div class="activity">
+            <div class="activity-head"><b>Your Activity</b><span>Mon – Sun</span></div>
+            <div class="bars" id="activityBars"></div>
+          </div>
+        </section>
+
+        <section class="card appt" id="apptCard">
+          <div class="card-head">
+            <div><h2>Next appointment</h2></div>
+            <span class="confirmed"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Confirmed</span>
+          </div>
+          <div class="appt-row">
+            <div class="date-block"><b>18</b><span>DEC</span></div>
+            <div class="appt-main">
+              <b>Dr. Hala Fahmy</b>
+              <div class="what">Cardiology follow-up</div>
+              <div class="when"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>Fri, 18 Dec · 10:30 AM</div>
+            </div>
+            <button class="btn" id="apptDetailsBtn">Details</button>
+          </div>
+        </section>
+
+        <section class="card" id="askCard">
+          <div class="ask-head">
+            <span class="stat-ic t-teal"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.7 4.6L18 9.3l-4.3 1.7L12 15.6l-1.7-4.6L6 9.3l4.3-1.7z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg></span>
+            <h2>Ask about your records</h2>
+          </div>
+          <p class="sub" style="margin-bottom:6px">Answers come only from the documents in your file, and each answer shows its sources.</p>
+          <button class="q-chip" data-q="blood"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.7 4.6L18 9.3l-4.3 1.7L12 15.6l-1.7-4.6L6 9.3l4.3-1.7z"/></svg>What did my last blood test show?<svg class="ic chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+          <button class="q-chip" data-q="meds"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.7 4.6L18 9.3l-4.3 1.7L12 15.6l-1.7-4.6L6 9.3l4.3-1.7z"/></svg>Which medications am I taking?<svg class="ic chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+          <button class="q-chip" data-q="visit"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.7 4.6L18 9.3l-4.3 1.7L12 15.6l-1.7-4.6L6 9.3l4.3-1.7z"/></svg>When was my last visit?<svg class="ic chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+          <div class="answer" id="answerBox" role="status"></div>
+          <form class="ask-form" id="askForm">
+            <input id="askInput" type="text" placeholder="Ask about your health record…" aria-label="Ask about your health record" autocomplete="off">
+            <button class="send-btn" type="submit" aria-label="Send question">
+              <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/></svg>
+            </button>
+          </form>
+          <div class="safety">
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z"/><path d="M9.5 12l2 2 3.5-4"/></svg>
+            <span>Grounded in your uploaded records, with sources. Not a replacement for a licensed physician.</span>
+          </div>
+        </section>
+
+        <section class="card" id="shareCard">
+          <div class="share-row">
+            <span class="stat-ic t-teal"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z"/><path d="M9.5 12l2 2 3.5-4"/></svg></span>
+            <div class="grow"><b>Sharing</b><span id="shareStatus">Nobody has access right now</span></div>
+            <button class="btn" id="shareBtn">Share</button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Modal ===== -->
+<div class="scrim" id="scrim" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="rec-ic t-teal" id="modalIcon"></div>
+      <div><h3 id="modalTitle"></h3><div class="m-sub" id="modalSub"></div></div>
+      <button class="x-btn" id="modalClose" aria-label="Close">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(s){ return document.querySelector(s); };
+  var $$ = function(s){ return Array.prototype.slice.call(document.querySelectorAll(s)); };
+
+  /* ---------- Icons ---------- */
+  var ICONS = {
+    flask:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3h4M11 3v6l-5 9a2 2 0 0 0 1.8 3h8.4A2 2 0 0 0 18 18l-5-9V3"/><path d="M8.5 15h7"/></svg>',
+    pill:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8.5" width="18" height="7" rx="3.5" transform="rotate(-45 12 12)"/><path d="M8.5 8.5l7 7"/></svg>',
+    steth:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4v5a4 4 0 0 0 8 0V4"/><path d="M9 13v3a5 5 0 0 0 10 0v-1"/><circle cx="19" cy="11" r="2.2"/><path d="M5 4H4M14 4h-1"/></svg>',
+    scan:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M4 12h16"/></svg>',
+    alert:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/></svg>',
+    cal:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+    shield:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z"/><path d="M9.5 12l2 2 3.5-4"/></svg>'
+  };
+
+  /* ---------- Data (synthetic preview) ---------- */
+  var RECORDS = [
+    { id:"cbc", title:"Blood Test Results – CBC", type:"Lab test", source:"Eternitymed", date:"09 Dec 2026",
+      icon:"flask", tint:"t-amber",
+      rows:[["Hemoglobin","14.2 g/dL"],["Red blood cells","5.1 ×10¹²/L"],["White blood cells","6.8 ×10⁹/L"],["Platelets","262 ×10⁹/L"],["Source document","Eternitymed lab report"]],
+      note:"Complete blood count from Eternitymed, added to your file on 09 Dec 2026. Every value above is read from that document — open the original any time to check it." },
+    { id:"rx", title:"Prescription – Lisinopril 5 mg", type:"Prescription", source:"Dr. Hala Fahmy", date:"08 Dec 2026",
+      icon:"pill", tint:"t-teal",
+      rows:[["Medication","Lisinopril 5 mg"],["Frequency","Once daily"],["Prescribed by","Dr. Hala Fahmy"],["Also in your file","Paracetamol 500 mg, as needed"]],
+      note:"Prescription issued by Dr. Hala Fahmy on 08 Dec 2026. Marjea never changes a dose — any change comes from your doctor." },
+    { id:"visit", title:"Cardiology follow-up visit", type:"Doctor visit", source:"Cairo Care Hospital", date:"05 Dec 2026",
+      icon:"steth", tint:"t-blue",
+      rows:[["Doctor","Dr. Hala Fahmy"],["Specialty","Cardiology"],["Place","Cairo Care Hospital"],["Blood pressure noted","128 / 82"]],
+      note:"Follow-up visit summary from Cairo Care Hospital, 05 Dec 2026. Your next cardiology follow-up is confirmed for Fri, 18 Dec at 10:30 AM." },
+    { id:"xray", title:"Chest X-Ray report", type:"X-Ray report", source:"Cairo Care Hospital", date:"03 Dec 2026",
+      icon:"scan", tint:"t-violet",
+      rows:[["Study","Chest X-Ray (PA view)"],["Place","Cairo Care Hospital"],["Report date","03 Dec 2026"],["Original image","Stored in My Documents"]],
+      note:"Radiology report from Cairo Care Hospital. The original image and the radiologist's wording stay attached to this record." },
+    { id:"allergy", title:"Allergy note – Penicillin", type:"Added by you", source:"You", date:"01 Dec 2026",
+      icon:"alert", tint:"t-rose",
+      rows:[["Allergen","Penicillin"],["Also recorded","Soy"],["Added by","You, on 01 Dec 2026"],["Shown in","Health snapshot & shared summaries"]],
+      note:"You added this allergy note yourself. It appears in your Health snapshot and in any summary you choose to share." }
+  ];
+
+  /* ---------- Toast ---------- */
+  var toastTimer = null;
+  function toast(msg){
+    var t = $("#toast"); t.textContent = msg; t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 2600);
+  }
+
+  /* ---------- Records list + search ---------- */
+  var list = $("#recordsList");
+  function renderRecords(filter){
+    var q = (filter || "").trim().toLowerCase(), shown = 0, html = "";
+    RECORDS.forEach(function(r){
+      var hay = (r.title + " " + r.type + " " + r.source + " " + r.date).toLowerCase();
+      if (q && hay.indexOf(q) === -1) return;
+      shown++;
+      html += '<div class="record">'
+        + '<div class="rec-ic ' + r.tint + '">' + ICONS[r.icon] + '</div>'
+        + '<div class="rec-main"><b>' + r.title + '</b>'
+        + '<div class="rec-meta"><span>' + r.type + '</span><span aria-hidden="true">·</span><span class="src">' + r.source + '</span></div></div>'
+        + '<span class="rec-date">' + r.date + '</span>'
+        + '<button class="view-btn" data-view="' + r.id + '">View'
+        + '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>'
+        + '</div>';
+    });
+    list.innerHTML = html;
+    $("#noResults").style.display = shown ? "none" : "block";
+    $("#showingTxt").textContent = q
+      ? ("Showing " + shown + " matching record" + (shown === 1 ? "" : "s"))
+      : "Showing 5 of 24 records";
+    $$("[data-view]").forEach(function(b){
+      b.addEventListener("click", function(){ openRecord(b.getAttribute("data-view")); });
+    });
+  }
+  renderRecords("");
+  $("#searchInput").addEventListener("input", function(e){
+    renderRecords(e.target.value);
+    if (e.target.value.trim()) $("#recordsCard").scrollIntoView({behavior:"smooth", block:"nearest"});
+  });
+
+  /* ---------- Modal ---------- */
+  var scrim = $("#scrim");
+  function openModal(icon, tint, title, sub, bodyHtml){
+    var mi = $("#modalIcon");
+    mi.className = "rec-ic " + tint; mi.innerHTML = ICONS[icon] || ICONS.shield;
+    $("#modalTitle").textContent = title;
+    $("#modalSub").textContent = sub;
+    $("#modalBody").innerHTML = bodyHtml;
+    scrim.classList.add("open");
+    $("#modalClose").focus();
+  }
+  function closeModal(){ scrim.classList.remove("open"); }
+  $("#modalClose").addEventListener("click", closeModal);
+  scrim.addEventListener("click", function(e){ if (e.target === scrim) closeModal(); });
+  document.addEventListener("keydown", function(e){
+    if (e.key === "Escape"){ closeModal(); document.body.classList.remove("drawer"); $("#notifPop").classList.remove("open"); }
+  });
+
+  function openRecord(id){
+    var r = RECORDS.filter(function(x){ return x.id === id; })[0];
+    if (!r) return;
+    var rows = r.rows.map(function(kv){
+      return '<div class="kv"><span>' + kv[0] + '</span><b>' + kv[1] + '</b></div>';
+    }).join("");
+    openModal(r.icon, r.tint, r.title, r.type + " · " + r.source + " · " + r.date,
+      rows + '<p class="note">' + r.note + '</p>');
+  }
+
+  $("#apptDetailsBtn").addEventListener("click", function(){
+    openModal("cal", "t-violet", "Cardiology follow-up", "Dr. Hala Fahmy · Confirmed",
+      '<div class="kv"><span>Date</span><b>Friday, 18 Dec 2026</b></div>'
+      + '<div class="kv"><span>Time</span><b>10:30 AM</b></div>'
+      + '<div class="kv"><span>Doctor</span><b>Dr. Hala Fahmy</b></div>'
+      + '<div class="kv"><span>Place</span><b>Cairo Care Hospital</b></div>'
+      + '<div class="kv"><span>Status</span><b style="color:#0c7a55">Confirmed</b></div>'
+      + '<p class="note">Bring your latest CBC (09 Dec) and your current medication list — both are already in your file, ready to share at the visit.</p>');
+  });
+
+  var shareCreated = false;
+  $("#shareBtn").addEventListener("click", function(){
+    openModal("shield", "t-teal", "Share your record", "You choose what to share, and for how long",
+      '<p class="note" style="margin-top:0">A doctor can open a shared summary with a link or QR code — no account needed. '
+      + 'Nothing is shared until you create a link, and you can revoke it at any time.</p>'
+      + '<div class="kv"><span>Includes</span><b>Snapshot, medications, recent records</b></div>'
+      + '<div class="kv"><span>Expires</span><b>After 24 hours</b></div>'
+      + '<div id="shareZone" style="margin-top:16px">'
+      + (shareCreated
+          ? shareLinkHtml()
+          : '<button class="btn btn-primary" id="createShare" style="width:100%;height:46px">Create sharing link</button>')
+      + '</div>');
+    bindShare();
+  });
+  function shareLinkHtml(){
+    return '<div class="share-link"><input id="shareLinkInput" readonly value="marjea.health/s/MA-7K2P-2026" aria-label="Sharing link">'
+      + '<button class="btn btn-primary" id="copyShare">Copy</button></div>'
+      + '<button class="btn" id="revokeShare" style="width:100%;margin-top:10px;color:#b03a37">Revoke access</button>';
+  }
+  function bindShare(){
+    var create = $("#createShare");
+    if (create) create.addEventListener("click", function(){
+      shareCreated = true;
+      $("#shareZone").innerHTML = shareLinkHtml();
+      $("#shareStatus").textContent = "One active link · expires in 24 hours";
+      bindShare(); toast("Sharing link created — it expires in 24 hours.");
+    });
+    var copy = $("#copyShare");
+    if (copy) copy.addEventListener("click", function(){
+      var inp = $("#shareLinkInput"); inp.select();
+      function done(){ toast("Link copied."); }
+      if (navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(inp.value).then(done, done);
+      } else { try { document.execCommand("copy"); } catch(e){} done(); }
+    });
+    var revoke = $("#revokeShare");
+    if (revoke) revoke.addEventListener("click", function(){
+      shareCreated = false;
+      $("#shareStatus").textContent = "Nobody has access right now";
+      closeModal(); toast("Access revoked. Nobody can open that link now.");
+    });
+  }
+
+  /* ---------- Main chart ---------- */
+  var MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  var VALUES = [0,1,1,1,2,1,2,2,2,3,3,6]; /* sums to the 24 records in the file */
+  (function buildChart(){
+    var W=760,H=300,padL=44,padR=26,padT=18,padB=38,maxY=7;
+    var iw=W-padL-padR, ih=H-padT-padB;
+    var pts = VALUES.map(function(v,i){
+      return [padL + iw*i/(VALUES.length-1), padT + ih*(1 - v/maxY)];
+    });
+    function smooth(p){
+      var d = "M" + p[0][0].toFixed(1) + " " + p[0][1].toFixed(1);
+      for (var i=0;i<p.length-1;i++){
+        var p0=p[Math.max(0,i-1)], p1=p[i], p2=p[i+1], p3=p[Math.min(p.length-1,i+2)];
+        var c1x=p1[0]+(p2[0]-p0[0])/6, c1y=p1[1]+(p2[1]-p0[1])/6;
+        var c2x=p2[0]-(p3[0]-p1[0])/6, c2y=p2[1]-(p3[1]-p1[1])/6;
+        d += " C" + c1x.toFixed(1)+" "+c1y.toFixed(1)+", "+c2x.toFixed(1)+" "+c2y.toFixed(1)+", "+p2[0].toFixed(1)+" "+p2[1].toFixed(1);
+      }
+      return d;
+    }
+    var line = smooth(pts);
+    var baseY = padT+ih;
+    var area = line + " L" + pts[pts.length-1][0].toFixed(1) + " " + baseY + " L" + pts[0][0].toFixed(1) + " " + baseY + " Z";
+    var s = '<defs><linearGradient id="chartFill" x1="0" y1="0" x2="0" y2="1">'
+      + '<stop offset="0" stop-color="#0a9b84" stop-opacity=".26"/>'
+      + '<stop offset="1" stop-color="#0a9b84" stop-opacity=".02"/></linearGradient></defs>';
+    [0,2,4,6].forEach(function(g){
+      var y = padT + ih*(1-g/maxY);
+      s += '<line x1="'+padL+'" y1="'+y+'" x2="'+(W-padR)+'" y2="'+y+'" stroke="#e7eef5" stroke-width="1"/>'
+        + '<text x="'+(padL-12)+'" y="'+(y+4)+'" text-anchor="end" font-size="12" font-weight="600" fill="#93a7ba">'+g+'</text>';
+    });
+    MONTHS.forEach(function(m,i){
+      s += '<text x="'+pts[i][0]+'" y="'+(H-12)+'" text-anchor="middle" font-size="12" font-weight="600" fill="#93a7ba">'+m+'</text>';
+    });
+    s += '<path d="'+area+'" fill="url(#chartFill)"/>';
+    s += '<path d="'+line+'" fill="none" stroke="#0a9b84" stroke-width="3" stroke-linecap="round"/>';
+    pts.forEach(function(p,i){
+      var last = i === pts.length-1;
+      s += '<circle class="chart-dot" data-i="'+i+'" cx="'+p[0]+'" cy="'+p[1]+'" r="'+(last?6:4)+'" fill="'+(last?"#fff":"#0a9b84")+'" stroke="#0a9b84" stroke-width="'+(last?3.5:2)+'" style="cursor:pointer"/>';
+      s += '<circle class="chart-hit" data-i="'+i+'" cx="'+p[0]+'" cy="'+p[1]+'" r="17" fill="transparent" style="cursor:pointer"/>';
+    });
+    var svg = $("#mainChart");
+    svg.innerHTML = s;
+    var tip = $("#chartTip"), wrap = svg.parentElement;
+    function show(i){
+      var rect = svg.getBoundingClientRect(), wrect = wrap.getBoundingClientRect();
+      tip.textContent = MONTHS[i] + " 2026 · " + VALUES[i] + (VALUES[i] === 1 ? " record" : " records");
+      tip.style.left = ((pts[i][0]/W)*rect.width + (rect.left-wrect.left)) + "px";
+      tip.style.top = ((pts[i][1]/H)*rect.height + (rect.top-wrect.top)) + "px";
+      tip.style.opacity = "1";
+    }
+    function hide(){ tip.style.opacity = "0"; }
+    $$(".chart-hit").forEach(function(c){
+      var i = +c.getAttribute("data-i");
+      c.addEventListener("mouseenter", function(){ show(i); });
+      c.addEventListener("mouseleave", hide);
+      c.addEventListener("click", function(){ show(i); });
+    });
+  })();
+
+  /* ---------- Rings + activity ---------- */
+  (function(){
+    var C = 2*Math.PI*45;
+    [["#ringHealth",.75],["#ringWater",.83]].forEach(function(pair){
+      var el = $(pair[0]);
+      el.style.strokeDasharray = C;
+      el.style.strokeDashoffset = C;
+      requestAnimationFrame(function(){ requestAnimationFrame(function(){
+        el.style.strokeDashoffset = C*(1-pair[1]);
+      });});
+    });
+    var days = [["Mon",55],["Tue",72],["Wed",90],["Thu",64],["Fri",80],["Sat",96],["Sun",58]];
+    $("#activityBars").innerHTML = days.map(function(d,i){
+      var today = i === 2; /* Wednesday */
+      return '<div class="bar-col'+(today?" today":"")+'" title="'+d[0]+" · "+d[1]+'%">'
+        + '<div class="bar'+(today?"":" dim")+'" data-h="'+d[1]+'" style="height:8px"></div><span>'+d[0]+'</span></div>';
+    }).join("");
+    requestAnimationFrame(function(){ requestAnimationFrame(function(){
+      $$("#activityBars .bar").forEach(function(b){ b.style.height = b.getAttribute("data-h") + "%"; });
+    });});
+  })();
+
+  /* ---------- Ask about your records ---------- */
+  var ANSWERS = {
+    blood:{ html:"Your last blood test was a <b>complete blood count (CBC)</b> on <b>09 Dec 2026</b>. Hemoglobin was <b>14.2 g/dL</b>, white blood cells 6.8 ×10⁹/L and platelets 262 ×10⁹/L.",
+            cite:"Source: Blood Test Results – CBC · Eternitymed" },
+    meds:{ html:"Your file lists two current medications: <b>Lisinopril 5 mg</b>, once daily, and <b>Paracetamol 500 mg</b>, as needed.",
+           cite:"Source: Prescription – Lisinopril 5 mg · Dr. Hala Fahmy" },
+    visit:{ html:"Your last visit was a <b>cardiology follow-up</b> with <b>Dr. Hala Fahmy</b> at Cairo Care Hospital on <b>05 Dec 2026</b>. The next one is confirmed for Fri, 18 Dec at 10:30 AM.",
+            cite:"Source: Cardiology follow-up visit · Cairo Care Hospital" },
+    allergy:{ html:"Your file records two allergies: <b>Penicillin</b> and <b>Soy</b>. They appear in your Health snapshot and in any summary you share.",
+              cite:"Source: Allergy note – Penicillin · added by you" },
+    pressure:{ html:"Your last recorded blood pressure was <b>128 / 82</b>, measured on <b>02 Dec 2026</b>.",
+               cite:"Source: Health snapshot · 02 Dec 2026" },
+    xray:{ html:"You have a <b>chest X-Ray report</b> from Cairo Care Hospital dated <b>03 Dec 2026</b>. The original image is stored with the record.",
+           cite:"Source: Chest X-Ray report · Cairo Care Hospital" },
+    appt:{ html:"Your next appointment is a <b>cardiology follow-up</b> with <b>Dr. Hala Fahmy</b> on <b>Fri, 18 Dec at 10:30 AM</b> — confirmed.",
+           cite:"Source: Upcoming visits" },
+    safety:{ html:"I can only answer from the documents in your file, and I can't diagnose, treat, or change a dose. Please ask <b>Dr. Hala Fahmy</b> at your visit on 18 Dec — I can add your question to your visit notes.",
+             cite:"Safety: no diagnosis or treatment advice" },
+    unknown:{ html:"I couldn't find that in your records. Try asking about your <b>blood test</b>, <b>medications</b>, <b>allergies</b>, <b>blood pressure</b>, or <b>last visit</b>.",
+              cite:"Searched: 24 records in your file" }
+  };
+  function showAnswer(key){
+    var a = ANSWERS[key] || ANSWERS.unknown, box = $("#answerBox");
+    box.innerHTML = "<p>" + a.html + '</p><span class="cite">' + a.cite + "</span>";
+    box.classList.add("show");
+  }
+  $$(".q-chip").forEach(function(chip){
+    chip.addEventListener("click", function(){ showAnswer(chip.getAttribute("data-q")); });
+  });
+  $("#askForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    var q = $("#askInput").value.trim().toLowerCase();
+    if (!q) return;
+    var key = "unknown";
+    if (/diagnos|treat|dose|dosage|stop|start|should i take|increase|decrease|cure/.test(q)) key = "safety";
+    else if (/blood test|cbc|hemoglobin|haemoglobin|lab/.test(q)) key = "blood";
+    else if (/medicat|medicine|drug|pill|lisinopril|paracetamol|taking/.test(q)) key = "meds";
+    else if (/allerg|penicillin|soy/.test(q)) key = "allergy";
+    else if (/pressure|bp\b/.test(q)) key = "pressure";
+    else if (/x-?ray|chest|scan|image/.test(q)) key = "xray";
+    else if (/next|appointment|upcoming/.test(q)) key = "appt";
+    else if (/visit|doctor|last time|when/.test(q)) key = "visit";
+    showAnswer(key);
+    $("#askInput").value = "";
+  });
+
+  /* ---------- Sidebar: collapse, drawer, nav ---------- */
+  $("#collapseBtn").addEventListener("click", function(){
+    document.body.classList.toggle("rail");
+    this.setAttribute("aria-label", document.body.classList.contains("rail") ? "Expand sidebar" : "Collapse sidebar");
+  });
+  $("#burger").addEventListener("click", function(){ document.body.classList.add("drawer"); });
+  $("#drawerScrim").addEventListener("click", function(){ document.body.classList.remove("drawer"); });
+
+  $$("#nav .nav-item").forEach(function(item){
+    item.addEventListener("click", function(){
+      $$("#nav .nav-item").forEach(function(n){ n.classList.remove("active"); });
+      item.classList.add("active");
+      document.body.classList.remove("drawer");
+      var target = item.getAttribute("data-go");
+      if (target === "top"){ window.scrollTo({top:0, behavior:"smooth"}); return; }
+      var el = document.getElementById(target);
+      if (el){
+        el.scrollIntoView({behavior:"smooth", block:"center"});
+        el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash");
+        if (target === "askCard") setTimeout(function(){ $("#askInput").focus({preventScroll:true}); }, 550);
+      }
+    });
+  });
+  $("#viewAllBtn").addEventListener("click", function(){ toast("Showing your 5 most recent of 24 records."); });
+  $("#timelineBtn").addEventListener("click", function(){
+    $("#chartCard").scrollIntoView({behavior:"smooth", block:"center"});
+  });
+
+  /* ---------- Notifications ---------- */
+  var bell = $("#bellBtn"), pop = $("#notifPop");
+  bell.addEventListener("click", function(e){
+    e.stopPropagation();
+    pop.classList.toggle("open");
+    $("#bellDot").style.display = "none";
+  });
+  document.addEventListener("click", function(e){
+    if (!pop.contains(e.target)) pop.classList.remove("open");
+  });
+})();
+</script>
+</body>
+</html>
